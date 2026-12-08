@@ -1,0 +1,13 @@
+{
+  "name": "deadlock-achievements",
+  "version": "1.0.0",
+  "description": "Deadlock Achievements Companion App and Click-Through Overlay",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/evaluator.test.js"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}

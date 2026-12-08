@@ -1,0 +1,78 @@
+[
+  {
+    "id": "test_first_unlock",
+    "title": "System Check",
+    "description": "Play 1 match of Deadlock — or click 'Unlock Test Achievement' to verify your overlay.",
+    "category": "Test",
+    "icon": "SC",
+    "rule": {
+      "type": "cumulative",
+      "stat": "matches",
+      "target": 1
+    }
+  },
+  {
+    "id": "mina_pocket_5ka",
+    "title": "Night & Case",
+    "description": "Get 5 or more combined Kills + Assists in a single match as Mina or Pocket.",
+    "category": "Hero",
+    "icon": "NC",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mina", "Pocket"],
+      "minKillsPlusAssists": 5
+    }
+  },
+  {
+    "id": "mina_25_kills",
+    "title": "Crimson Harvest",
+    "description": "Get 25 total kills as Mina across all matches.",
+    "category": "Hero",
+    "icon": "CH",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Mina"],
+      "stat": "kills",
+      "target": 25
+    }
+  },
+  {
+    "id": "pocket_25_kills",
+    "title": "Briefcase Menace",
+    "description": "Get 25 total kills as Pocket across all matches.",
+    "category": "Hero",
+    "icon": "BM",
+    "heroIcon": "Pocket",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Pocket"],
+      "stat": "kills",
+      "target": 25
+    }
+  },
+  {
+    "id": "double_digits",
+    "title": "Double Digits",
+    "description": "Score 10 or more kills in a single match with any hero.",
+    "category": "Combat",
+    "icon": "DD",
+    "rule": {
+      "type": "single_match",
+      "minKills": 10
+    }
+  },
+  {
+    "id": "first_victory",
+    "title": "Patron's Favor",
+    "description": "Win a match of Deadlock.",
+    "category": "General",
+    "icon": "PF",
+    "rule": {
+      "type": "cumulative",
+      "stat": "wins",
+      "target": 1
+    }
+  }
+]

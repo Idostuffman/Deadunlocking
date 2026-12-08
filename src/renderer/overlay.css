@@ -1,0 +1,118 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  pointer-events: none;
+  font-family: "Motiva Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.toast-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+.toast-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #232933 0%, #171a21 100%);
+  border: 1px solid #323c4a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  animation: steamSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-card.closing {
+  animation: steamSlideOut 0.3s ease forwards;
+}
+
+.toast-icon {
+  width: 64px;
+  height: 64px;
+  background: #0e1116;
+  border: 1px solid #0e1116;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #c7d5e0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.toast-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.toast-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.toast-kicker {
+  font-size: 11px;
+  font-weight: 500;
+  color: #8f98a0;
+  margin-bottom: 2px;
+}
+
+.toast-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-desc {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #b8bcbf;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@keyframes steamSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes steamSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}

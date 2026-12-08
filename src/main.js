@@ -1,0 +1,365 @@
+const { app, BrowserWindow, ipcMain, screen } = require('electron');
+const fs = require('fs');
+const path = require('path');
+
+const { fetchHeroes, fetchMatchHistory, normalizeSteamId, searchSteamPlayers } = require('./engine/api');
+const { evaluateAchievements } = require('./engine/evaluator');
+const { loadState, saveState, nowEpochSeconds } = require('./engine/storage');
+
+const OVERLAY_WIDTH = 360;
+const OVERLAY_HEIGHT = 110;
+const OVERLAY_MARGIN = 16;
+
+let dashboardWindow = null;
+let overlayWindow = null;
+let pollTimer = null;
+
+let heroesData = { byId: {}, byName: {} };
+let achievementsList = [];
+let appState = null;
+let cachedMatches = [];
+let lastProgressMap = {};
+let isChecking = false;
+
+function getStateFilePath() {
+  return path.join(app.getPath('userData'), 'deadlock-achievements-state.json');
+}
+
+function loadAchievementsDefinitions() {
+  const filePath = path.join(__dirname, '..', 'data', 'achievements.json');
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const list = JSON.parse(raw);
+  return list.map((item) => {
+    const heroEntry = item.heroIcon ? heroesData.byName[item.heroIcon.toLowerCase()] : null;
+    return {
+      ...item,
+      resolvedIconUrl: heroEntry?.icon || ''
+    };
+  });
+}
+
+function getOverlayPosition(corner) {
+  const { workArea } = screen.getPrimaryDisplay();
+  const rightX = workArea.x + workArea.width - OVERLAY_WIDTH - OVERLAY_MARGIN;
+  const leftX = workArea.x + OVERLAY_MARGIN;
+  const bottomY = workArea.y + workArea.height - OVERLAY_HEIGHT - OVERLAY_MARGIN;
+  const topY = workArea.y + OVERLAY_MARGIN;
+
+  switch (corner) {
+    case 'top-right':
+      return { x: rightX, y: topY };
+    case 'top-left':
+      return { x: leftX, y: topY };
+    case 'bottom-left':
+      return { x: leftX, y: bottomY };
+    case 'bottom-right':
+    default:
+      return { x: rightX, y: bottomY };
+  }
+}
+
+function positionOverlayWindow() {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+  const { x, y } = getOverlayPosition(appState.settings.overlayCorner);
+  overlayWindow.setBounds({ x, y, width: OVERLAY_WIDTH, height: OVERLAY_HEIGHT });
+}
+
+function createOverlayWindow() {
+  const { x, y } = getOverlayPosition(appState.settings.overlayCorner);
+  overlayWindow = new BrowserWindow({
+    x,
+    y,
+    width: OVERLAY_WIDTH,
+    height: OVERLAY_HEIGHT,
+    show: false,
+    title: '',
+    transparent: true,
+    frame: false,
+    thickFrame: false,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    focusable: false,
+    minimizable: false,
+    maximizable: false,
+    resizable: false,
+    hasShadow: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  overlayWindow.setIgnoreMouseEvents(true, { forward: true });
+  overlayWindow.loadFile(path.join(__dirname, 'renderer', 'overlay.html'));
+}
+
+function createDashboardWindow() {
+  dashboardWindow = new BrowserWindow({
+    width: 1080,
+    height: 760,
+    minWidth: 860,
+    minHeight: 600,
+    backgroundColor: '#000000',
+    title: 'DEADLOCK ACHIEVEMENTS',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  dashboardWindow.setMenuBarVisibility(false);
+  dashboardWindow.loadFile(path.join(__dirname, 'renderer', 'dashboard.html'));
+
+  dashboardWindow.on('closed', () => {
+    dashboardWindow = null;
+    if (overlayWindow && !overlayWindow.isDestroyed()) {
+      overlayWindow.close();
+      overlayWindow = null;
+    }
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  });
+}
+
+function buildPublicState() {
+  return {
+    settings: appState.settings,
+    achievements: achievementsList,
+    progressMap: lastProgressMap,
+    unlocks: appState.unlocks,
+    heroesCount: Object.keys(heroesData.byId).length,
+    trackingStartedAt: appState.trackingStartedAt,
+    matchCount: appState.matchCount,
+    isChecking
+  };
+}
+
+function broadcastState() {
+  if (dashboardWindow && !dashboardWindow.isDestroyed()) {
+    dashboardWindow.webContents.send('app:stateUpdated', buildPublicState());
+  }
+}
+
+function sendToastToOverlay(achievement) {
+  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+  positionOverlayWindow();
+  overlayWindow.showInactive();
+  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  overlayWindow.webContents.send('overlay:showToast', {
+    achievement,
+    soundEnabled: Boolean(appState.settings.soundEnabled)
+  });
+}
+
+function dispatchUnlockToasts(newlyUnlocked) {
+  if (!newlyUnlocked.length) return;
+  for (const ach of newlyUnlocked) {
+    sendToastToOverlay(ach);
+  }
+}
+
+function recomputeProgress(matches = cachedMatches) {
+  const result = evaluateAchievements({
+    achievements: achievementsList,
+    matches,
+    heroesByName: heroesData.byName,
+    previousUnlocks: appState.unlocks,
+    minStartTime: appState.trackingStartedAt
+  });
+  appState.unlocks = result.unlocks;
+  lastProgressMap = result.progressMap;
+  return result;
+}
+
+async function checkForNewMatches() {
+  if (!appState.settings.accountId || isChecking) {
+    return;
+  }
+
+  isChecking = true;
+  broadcastState();
+
+  try {
+    const matches = await fetchMatchHistory(appState.settings.accountId);
+    cachedMatches = matches;
+
+    const result = recomputeProgress(matches);
+    appState.matchCount = result.trackedMatchCount;
+    appState.lastSyncedAt = new Date().toISOString();
+    saveState(getStateFilePath(), appState);
+
+    dispatchUnlockToasts(result.newlyUnlocked);
+  } catch {
+  } finally {
+    isChecking = false;
+    broadcastState();
+  }
+}
+
+function restartPollTimer() {
+  if (pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+  const sec = Math.max(30, Number(appState.settings.pollIntervalSec || 60));
+  if (appState.settings.accountId) {
+    pollTimer = setInterval(() => {
+      checkForNewMatches();
+    }, sec * 1000);
+  }
+}
+
+function registerIpcHandlers() {
+  ipcMain.on('overlay:idle', () => {
+    if (overlayWindow && !overlayWindow.isDestroyed()) {
+      overlayWindow.hide();
+    }
+  });
+
+  ipcMain.handle('app:getState', () => buildPublicState());
+
+  ipcMain.handle('app:saveSettings', async (_event, incoming) => {
+    const prevAccountId = appState.settings.accountId;
+    const prevCorner = appState.settings.overlayCorner;
+
+    let nextAccountId = incoming.accountId;
+    if (nextAccountId !== null && nextAccountId !== undefined && nextAccountId !== '') {
+      const normalized = normalizeSteamId(nextAccountId);
+      if (!normalized) {
+        return { ok: false, error: 'Invalid Steam ID. Enter a SteamID3, [U:1:...], or 17-digit SteamID64.' };
+      }
+      nextAccountId = normalized;
+    } else {
+      nextAccountId = null;
+    }
+
+    appState.settings = {
+      ...appState.settings,
+      ...incoming,
+      accountId: nextAccountId
+    };
+
+    if (prevAccountId !== nextAccountId) {
+      cachedMatches = [];
+      appState.unlocks = {};
+      appState.lastSyncedAt = null;
+      appState.matchCount = 0;
+      appState.trackingStartedAt = nowEpochSeconds();
+      recomputeProgress([]);
+    }
+
+    saveState(getStateFilePath(), appState);
+
+    if (prevCorner !== appState.settings.overlayCorner) {
+      positionOverlayWindow();
+    }
+
+    restartPollTimer();
+    broadcastState();
+    return { ok: true, state: buildPublicState() };
+  });
+
+  ipcMain.handle('app:searchPlayers', async (_event, query) => {
+    try {
+      const profiles = await searchSteamPlayers(query);
+      return { ok: true, profiles };
+    } catch (err) {
+      return { ok: false, error: err.message || 'Steam search failed.', profiles: [] };
+    }
+  });
+
+  ipcMain.handle('app:triggerTestToast', (_event, achievementId) => {
+    const target =
+      achievementsList.find((a) => a.id === achievementId) ||
+      achievementsList.find((a) => a.id === 'test_first_unlock') ||
+      achievementsList[0];
+
+    if (target) {
+      sendToastToOverlay(target);
+    }
+    return { ok: true };
+  });
+
+  ipcMain.handle('app:unlockTestAchievement', () => {
+    const target = achievementsList.find((a) => a.id === 'test_first_unlock') || achievementsList[0];
+    if (!target) return { ok: false };
+
+    const alreadyUnlocked = Boolean(appState.unlocks[target.id]);
+    if (!alreadyUnlocked) {
+      appState.unlocks[target.id] = {
+        unlockedAt: new Date().toISOString(),
+        matchId: 'test-unlock',
+        source: 'manual-test'
+      };
+      recomputeProgress();
+      saveState(getStateFilePath(), appState);
+      broadcastState();
+    }
+    sendToastToOverlay(target);
+    return { ok: true, alreadyUnlocked };
+  });
+
+  ipcMain.handle('app:simulateMatch', () => {
+    const mina = heroesData.byName['mina'];
+    const minaId = mina ? mina.id : 63;
+
+    const syntheticMatch = {
+      match_id: Date.now(),
+      hero_id: minaId,
+      player_kills: 4,
+      player_assists: 3,
+      player_deaths: 1,
+      denies: 5,
+      last_hits: 64,
+      net_worth: 22400,
+      player_match_outcome: 1,
+      start_time: nowEpochSeconds()
+    };
+
+    cachedMatches = [...cachedMatches, syntheticMatch];
+    const result = recomputeProgress(cachedMatches);
+    appState.matchCount = result.trackedMatchCount;
+    saveState(getStateFilePath(), appState);
+    broadcastState();
+
+    dispatchUnlockToasts(result.newlyUnlocked);
+    return { ok: true, newlyUnlocked: result.newlyUnlocked.map((a) => a.title) };
+  });
+
+  ipcMain.handle('app:resetProgress', () => {
+    appState.unlocks = {};
+    appState.lastSyncedAt = null;
+    appState.matchCount = 0;
+    appState.trackingStartedAt = nowEpochSeconds();
+    cachedMatches = [];
+    recomputeProgress([]);
+    saveState(getStateFilePath(), appState);
+    broadcastState();
+    return { ok: true };
+  });
+}
+
+app.whenReady().then(async () => {
+  appState = loadState(getStateFilePath());
+  heroesData = await fetchHeroes();
+  achievementsList = loadAchievementsDefinitions();
+  recomputeProgress([]);
+
+  registerIpcHandlers();
+  createOverlayWindow();
+  createDashboardWindow();
+  restartPollTimer();
+
+  if (appState.settings.accountId) {
+    checkForNewMatches();
+  }
+});
+
+app.on('window-all-closed', () => {
+  app.quit();
+});

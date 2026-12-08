@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEADLOCK ACHIEVEMENTS</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="terminal">
+    <header class="line-row header-line">
+      <strong>DEADLOCK ACHIEVEMENTS</strong>
+      <span>
+        UNLOCKED: <span id="unlockedCount">0 / 0</span> |
+        <span id="overallPercent">0%</span>
+      </span>
+    </header>
+    <div class="divider">================================================================================</div>
+
+    <section class="section">
+      <div class="line-row search-group">
+        <label for="steamInput">STEAM:</label>
+        <input
+          id="steamInput"
+          type="text"
+          placeholder="steam name, steamid3, or steamid64"
+          autocomplete="off"
+        />
+        <button id="searchBtn" class="txt-btn" type="button">[SEARCH]</button>
+        <button id="saveIdBtn" class="txt-btn" type="button">[USE ID]</button>
+        <div id="searchResults" class="search-dropdown hidden"></div>
+      </div>
+      <div class="line-row muted-row">
+        <span>ACTIVE: <span id="activePlayerLabel">Not connected</span></span>
+      </div>
+    </section>
+
+    <div class="divider">--------------------------------------------------------------------------------</div>
+
+    <section class="section">
+      <div class="line-row">
+        <button id="testToastBtn" class="txt-btn" type="button">[TEST POPUP]</button>
+        <button id="unlockTestBtn" class="txt-btn" type="button">[UNLOCK TEST]</button>
+        <button id="simulateMatchBtn" class="txt-btn" type="button">[SIMULATE MINA MATCH]</button>
+        <button id="resetProgressBtn" class="txt-btn" type="button">[RESET]</button>
+      </div>
+      <div class="line-row">
+        <label for="cornerSelect">CORNER:</label>
+        <select id="cornerSelect">
+          <option value="bottom-right">bottom-right</option>
+          <option value="top-right">top-right</option>
+          <option value="bottom-left">bottom-left</option>
+          <option value="top-left">top-left</option>
+        </select>
+        <label class="checkbox-label">
+          <input id="soundToggle" type="checkbox" checked />
+          <span>SOUND</span>
+        </label>
+      </div>
+      <div id="feedbackBanner" class="feedback-line hidden"></div>
+    </section>
+
+    <div class="divider">--------------------------------------------------------------------------------</div>
+
+    <section class="section">
+      <div class="line-row filter-row">
+        <div class="filter-tabs" role="tablist">
+          <button class="txt-btn tab active" data-filter="all" type="button">[ALL]</button>
+          <button class="txt-btn tab" data-filter="unlocked" type="button">[UNLOCKED]</button>
+          <button class="txt-btn tab" data-filter="locked" type="button">[LOCKED]</button>
+        </div>
+        <span class="muted">
+          <span id="showingCount">SHOWING 0/0</span> |
+          <span id="matchCountLabel">0 new matches tracked</span>
+        </span>
+      </div>
+      <div class="line-row">
+        <label for="categoryFilter">CAT:</label>
+        <select id="categoryFilter">
+          <option value="all">all</option>
+        </select>
+        <label for="heroFilter">HERO:</label>
+        <select id="heroFilter">
+          <option value="all">all</option>
+        </select>
+        <label for="filterInput">FILTER:</label>
+        <input
+          id="filterInput"
+          type="text"
+          placeholder="search title, description, hero..."
+          autocomplete="off"
+        />
+        <button id="clearFiltersBtn" class="txt-btn" type="button">[CLEAR]</button>
+      </div>
+    </section>
+
+    <div class="divider">--------------------------------------------------------------------------------</div>
+
+    <main id="achievementGrid" class="achievement-list"></main>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
