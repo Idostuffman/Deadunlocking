@@ -5,6 +5,7 @@ let currentFilter = 'all';
 let currentCategory = 'all';
 let currentHero = 'all';
 let currentSearch = '';
+let pendingAccount = null;
 
 const elements = {
   unlockedCount: document.getElementById('unlockedCount'),
@@ -16,6 +17,8 @@ const elements = {
   activePlayerLabel: document.getElementById('activePlayerLabel'),
   cornerSelect: document.getElementById('cornerSelect'),
   soundToggle: document.getElementById('soundToggle'),
+  toggleTestToolsBtn: document.getElementById('toggleTestToolsBtn'),
+  testToolsRow: document.getElementById('testToolsRow'),
   testToastBtn: document.getElementById('testToastBtn'),
   unlockTestBtn: document.getElementById('unlockTestBtn'),
   simulateMatchBtn: document.getElementById('simulateMatchBtn'),
@@ -27,12 +30,53 @@ const elements = {
   heroFilter: document.getElementById('heroFilter'),
   filterInput: document.getElementById('filterInput'),
   clearFiltersBtn: document.getElementById('clearFiltersBtn'),
-  achievementGrid: document.getElementById('achievementGrid')
+  achievementGrid: document.getElementById('achievementGrid'),
+  historyModal: document.getElementById('historyModal'),
+  historyModalAccount: document.getElementById('historyModalAccount'),
+  approveOldDataBtn: document.getElementById('approveOldDataBtn'),
+  declineOldDataBtn: document.getElementById('declineOldDataBtn'),
+  cancelOldDataBtn: document.getElementById('cancelOldDataBtn')
 };
 
 function showFeedback(message) {
   elements.feedbackBanner.textContent = `> ${message}`;
   elements.feedbackBanner.classList.remove('hidden');
+}
+
+function openHistoryApprovalModal(accountId, playerName) {
+  pendingAccount = { accountId, playerName: playerName || '' };
+  elements.historyModalAccount.textContent = playerName
+    ? `ACCOUNT: ${playerName} (${accountId})`
+    : `ACCOUNT: ${accountId}`;
+  elements.historyModal.classList.remove('hidden');
+}
+
+function closeHistoryApprovalModal() {
+  pendingAccount = null;
+  elements.historyModal.classList.add('hidden');
+}
+
+async function confirmPendingAccount(includeOldMatches) {
+  if (!pendingAccount) return;
+  const { accountId, playerName } = pendingAccount;
+  closeHistoryApprovalModal();
+
+  const res = await api.saveSettings({
+    accountId,
+    playerName,
+    includeOldMatches
+  });
+  if (!res.ok) {
+    showFeedback(res.error || 'Could not save Steam ID.');
+    return;
+  }
+
+  const label = playerName || accountId;
+  showFeedback(
+    includeOldMatches
+      ? `Connected to ${label}. Scanning past match history...`
+      : `Connected to ${label}. Starting fresh — only new matches from now on will count.`
+  );
 }
 
 function formatDate(isoString) {
@@ -140,9 +184,10 @@ function renderAchievementsGrid() {
     }
 
     if (query) {
-      const haystack = [ach.title, ach.description, category, ...heroNames]
-        .join(' ')
-        .toLowerCase();
+      const isHiddenLocked = Boolean(ach.hidden && !unlocked);
+      const haystack = isHiddenLocked
+        ? 'secret hidden'
+        : [ach.title, ach.description, category, ...heroNames].join(' ').toLowerCase();
       if (!haystack.includes(query)) return false;
     }
 
@@ -162,6 +207,7 @@ function renderAchievementsGrid() {
 
   for (const ach of filtered) {
     const prog = progressMap[ach.id] || { current: 0, target: 1, unlocked: false, unlockInfo: null };
+    const isHiddenLocked = Boolean(ach.hidden && !prog.unlocked);
     const mark = prog.unlocked ? '[X]' : '[ ]';
     const bar = makeAsciiBar(prog.current, prog.target, 12);
     const unlockText =
@@ -170,17 +216,29 @@ function renderAchievementsGrid() {
     const entry = document.createElement('div');
     entry.className = `ach-entry ${prog.unlocked ? 'unlocked' : 'locked'}`;
 
+    const heroNames = Array.isArray(ach.rule?.heroNames) ? ach.rule.heroNames : [];
+    const label =
+      (ach.category === 'Hero' || ach.category === 'Secret') && heroNames.length > 0
+        ? heroNames.join(' / ')
+        : ach.category || 'General';
+
     const head = document.createElement('div');
     head.className = 'ach-head';
-    head.textContent = `${mark} ${ach.title} (${ach.category || 'General'})`;
+    head.textContent = isHiddenLocked
+      ? '[ ] ??? (Secret)'
+      : `${mark} ${ach.title} (${label})`;
 
     const desc = document.createElement('div');
     desc.className = 'ach-desc';
-    desc.textContent = ach.description;
+    desc.textContent = isHiddenLocked
+      ? 'Hidden achievement — unlock to reveal.'
+      : ach.description;
 
     const meta = document.createElement('div');
     meta.className = 'ach-meta';
-    meta.textContent = `${bar} ${prog.current}/${prog.target}${unlockText}`;
+    meta.textContent = isHiddenLocked
+      ? '[------------] ???'
+      : `${bar} ${prog.current}/${prog.target}${unlockText}`;
 
     entry.appendChild(head);
     entry.appendChild(desc);
@@ -207,19 +265,24 @@ async function handleSearch() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'search-item';
-    btn.textContent = `${profile.personaname || 'Unknown Player'} (${profile.account_id})`;
-    btn.addEventListener('click', async () => {
+
+    const avatarUrl = profile.avatar || profile.avatarmedium || '';
+    if (avatarUrl) {
+      const img = document.createElement('img');
+      img.className = 'search-avatar';
+      img.src = avatarUrl;
+      img.alt = '';
+      btn.appendChild(img);
+    }
+
+    const label = document.createElement('span');
+    label.textContent = `${profile.personaname || 'Unknown Player'} (${profile.account_id})`;
+    btn.appendChild(label);
+
+    btn.addEventListener('click', () => {
       elements.searchResults.classList.add('hidden');
       elements.steamInput.value = String(profile.account_id);
-      const saved = await api.saveSettings({
-        accountId: profile.account_id,
-        playerName: profile.personaname || ''
-      });
-      if (saved.ok) {
-        showFeedback(
-          `Connected to ${profile.personaname || profile.account_id}. Only new matches played from now on will unlock achievements.`
-        );
-      }
+      openHistoryApprovalModal(profile.account_id, profile.personaname || '');
     });
     elements.searchResults.appendChild(btn);
   }
@@ -237,14 +300,31 @@ document.addEventListener('click', (e) => {
   }
 });
 
-elements.saveIdBtn.addEventListener('click', async () => {
+elements.saveIdBtn.addEventListener('click', () => {
   const raw = elements.steamInput.value.trim();
-  const res = await api.saveSettings({ accountId: raw, playerName: '' });
-  if (!res.ok) {
-    showFeedback(res.error || 'Could not save Steam ID.');
+  if (!raw) {
+    showFeedback('Enter a SteamID3, [U:1:...], or SteamID64 first.');
     return;
   }
-  showFeedback('Steam ID saved! Only new matches played from now on will unlock achievements.');
+  openHistoryApprovalModal(raw, '');
+});
+
+elements.approveOldDataBtn.addEventListener('click', () => {
+  confirmPendingAccount(true);
+});
+
+elements.declineOldDataBtn.addEventListener('click', () => {
+  confirmPendingAccount(false);
+});
+
+elements.cancelOldDataBtn.addEventListener('click', () => {
+  closeHistoryApprovalModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !elements.historyModal.classList.contains('hidden')) {
+    closeHistoryApprovalModal();
+  }
 });
 
 elements.cornerSelect.addEventListener('change', async () => {
@@ -254,6 +334,11 @@ elements.cornerSelect.addEventListener('change', async () => {
 
 elements.soundToggle.addEventListener('change', async () => {
   await api.saveSettings({ soundEnabled: elements.soundToggle.checked });
+});
+
+elements.toggleTestToolsBtn.addEventListener('click', () => {
+  const isHidden = elements.testToolsRow.classList.toggle('hidden');
+  elements.toggleTestToolsBtn.textContent = isHidden ? '[TEST TOOLS]' : '[HIDE TEST TOOLS]';
 });
 
 elements.testToastBtn.addEventListener('click', async () => {

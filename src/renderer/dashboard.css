@@ -120,7 +120,9 @@ select:focus {
 }
 
 .search-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   background: #000000;
   color: #cccccc;
@@ -131,6 +133,14 @@ select:focus {
   padding: 4px 8px;
   text-align: left;
   cursor: pointer;
+}
+
+.search-avatar {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #666666;
+  object-fit: cover;
+  flex-shrink: 0;
 }
 
 .search-item:hover {
@@ -171,6 +181,41 @@ select:focus {
 
 .ach-entry.unlocked .ach-meta {
   color: #cccccc;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 560px;
+  background: #000000;
+  border: 1px solid #ffffff;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-title {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.modal-text {
+  margin: 0;
+}
+
+.modal-actions {
+  margin-top: 6px;
 }
 
 .hidden {

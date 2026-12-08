@@ -39,12 +39,6 @@
 
     <section class="section">
       <div class="line-row">
-        <button id="testToastBtn" class="txt-btn" type="button">[TEST POPUP]</button>
-        <button id="unlockTestBtn" class="txt-btn" type="button">[UNLOCK TEST]</button>
-        <button id="simulateMatchBtn" class="txt-btn" type="button">[SIMULATE MINA MATCH]</button>
-        <button id="resetProgressBtn" class="txt-btn" type="button">[RESET]</button>
-      </div>
-      <div class="line-row">
         <label for="cornerSelect">CORNER:</label>
         <select id="cornerSelect">
           <option value="bottom-right">bottom-right</option>
@@ -56,6 +50,13 @@
           <input id="soundToggle" type="checkbox" checked />
           <span>SOUND</span>
         </label>
+        <button id="toggleTestToolsBtn" class="txt-btn" type="button">[TEST TOOLS]</button>
+      </div>
+      <div id="testToolsRow" class="line-row hidden">
+        <button id="testToastBtn" class="txt-btn" type="button">[TEST POPUP]</button>
+        <button id="unlockTestBtn" class="txt-btn" type="button">[UNLOCK TEST]</button>
+        <button id="simulateMatchBtn" class="txt-btn" type="button">[SIMULATE MINA MATCH]</button>
+        <button id="resetProgressBtn" class="txt-btn" type="button">[RESET]</button>
       </div>
       <div id="feedbackBanner" class="feedback-line hidden"></div>
     </section>
@@ -97,6 +98,22 @@
     <div class="divider">--------------------------------------------------------------------------------</div>
 
     <main id="achievementGrid" class="achievement-list"></main>
+  </div>
+
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title">INCLUDE OLD MATCH HISTORY?</div>
+      <div class="divider">----------------------------------------</div>
+      <p id="historyModalAccount" class="modal-text"></p>
+      <p class="modal-text muted">
+        Approve to scan past matches and unlock achievements already earned, or start fresh from now.
+      </p>
+      <div class="line-row modal-actions">
+        <button id="approveOldDataBtn" class="txt-btn" type="button">[YES - INCLUDE OLD MATCHES]</button>
+        <button id="declineOldDataBtn" class="txt-btn" type="button">[NO - START FRESH]</button>
+        <button id="cancelOldDataBtn" class="txt-btn" type="button">[CANCEL]</button>
+      </div>
+    </div>
   </div>
 
   <script src="dashboard.js"></script>

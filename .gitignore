@@ -13,3 +13,4 @@ desktop.ini
 .idea/
 *.tmp
 deadlock-achievements-state.json
+deadlock-achievements-cache.json

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: |
+          node --check src/main.js
+          node --check src/preload.js
+          node --check src/engine/api.js
+          node --check src/engine/evaluator.js
+          node --check src/engine/storage.js
+          node --check src/renderer/dashboard.js
+          node --check src/renderer/overlay.js
+          node -e "JSON.parse(require('fs').readFileSync('data/achievements.json', 'utf8'));"

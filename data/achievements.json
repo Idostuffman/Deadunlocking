@@ -74,5 +74,1705 @@
       "stat": "wins",
       "target": 1
     }
+  },
+  {
+    "id": "mina_love_hurts",
+    "title": "Love Hurts",
+    "description": "Trigger Love Bites on every enemy in a single match.",
+    "category": "Hero",
+    "icon": "LH",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": ["Mina"],
+      "abilityClassName": "ability_vampirebat_lovebites"
+    }
+  },
+  {
+    "id": "mina_bite_me",
+    "title": "Bite Me",
+    "description": "Kill an enemy hero shortly after triggering Love Bites on them.",
+    "category": "Hero",
+    "icon": "BI",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "replay_kill_after_ability",
+      "heroNames": ["Mina"],
+      "abilityId": 1233782561,
+      "windowTicks": 640
+    }
+  },
+  {
+    "id": "mina_nox_nostra_4",
+    "title": "My darlings did good",
+    "description": "Hit 4 enemy heroes with one Nox Nostra.",
+    "category": "Hero",
+    "icon": "MD",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "replay_ability_multi_hit",
+      "heroNames": ["Mina"],
+      "abilityId": 3379486147,
+      "minTargets": 4,
+      "windowTicks": 512
+    }
+  },
+  {
+    "id": "mina_blood_money",
+    "title": "Blood Money",
+    "description": "Get 5 kills using Mina in a single match.",
+    "category": "Hero",
+    "icon": "BL",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mina"],
+      "minKills": 5
+    }
+  },
+  {
+    "id": "mina_born_to_rule",
+    "title": "Born to Rule",
+    "description": "Win 10 matches as Mina.",
+    "category": "Hero",
+    "icon": "BR",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Mina"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "mina_acquired_taste",
+    "title": "An Acquired Taste",
+    "description": "Get 3 kills and 5 assists in one match as Mina.",
+    "category": "Hero",
+    "icon": "AT",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mina"],
+      "minKills": 3,
+      "minAssists": 5
+    }
+  },
+  {
+    "id": "mina_future_viscount",
+    "title": "Future Viscount",
+    "description": "Get a kill with Mina's Rake.",
+    "category": "Hero",
+    "icon": "FV",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": ["Mina"],
+      "abilityId": 193508101
+    }
+  },
+  {
+    "id": "mina_royal_treatment",
+    "title": "Royal Treatment",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "RT",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mina"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "mina_ex_factor",
+    "title": "The Ex-Factor",
+    "description": "Kill Pocket 5 times while playing as Mina.",
+    "category": "Hero",
+    "icon": "EF",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Mina"],
+      "targetHeroNames": ["Pocket"],
+      "target": 5
+    }
+  },
+  {
+    "id": "mina_till_death",
+    "title": "Till Death Do Us Part",
+    "description": "Have Mina and Pocket kill each other in the same match.",
+    "category": "Hero",
+    "icon": "TD",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "mutual_kill_hero",
+      "heroNames": ["Mina"],
+      "targetHeroNames": ["Pocket"]
+    }
+  },
+  {
+    "id": "mina_not_old_enough",
+    "title": "Not Old Enough!",
+    "description": "Get killed by Infernus while playing Mina.",
+    "category": "Hero",
+    "icon": "NO",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "killed_by_hero",
+      "heroNames": ["Mina"],
+      "killerHeroNames": ["Infernus"],
+      "target": 1
+    }
+  },
+  {
+    "id": "mina_happy_16th",
+    "title": "Happy 16th Birthday!",
+    "description": "Kill Infernus in a match as Mina.",
+    "category": "Hero",
+    "icon": "16",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Mina"],
+      "targetHeroNames": ["Infernus"],
+      "target": 1
+    }
+  },
+  {
+    "id": "mina_met_gala",
+    "title": "The Met Gala",
+    "description": "Get 10 assists while playing alongside Lady Geist.",
+    "category": "Hero",
+    "icon": "MG",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "with_ally_hero",
+      "heroNames": ["Mina"],
+      "allyHeroNames": ["Lady Geist"],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "mina_eternal_youth",
+    "title": "Eternal Youth",
+    "description": "Win 100 matches as Mina.",
+    "category": "Hero",
+    "icon": "EY",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Mina"],
+      "stat": "wins",
+      "target": 100
+    }
+  },
+  {
+    "id": "mina_trust_fund_baby",
+    "title": "Trust Fund Baby",
+    "description": "Accumulate 100,000 souls over multiple matches as Mina.",
+    "category": "Hero",
+    "icon": "TF",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Mina"],
+      "stat": "net_worth",
+      "target": 100000
+    }
+  },
+  {
+    "id": "mina_vampire_socialite",
+    "title": "The Vampire Socialite",
+    "description": "Get kills on 5 different heroes in one match.",
+    "category": "Hero",
+    "icon": "VS",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Mina"],
+      "target": 5
+    }
+  },
+  {
+    "id": "mina_expensive_mistake",
+    "title": "A Very Expensive Mistake",
+    "description": "Die to Pocket 5 times as Mina.",
+    "category": "Hero",
+    "icon": "EM",
+    "heroIcon": "Mina",
+    "hidden": true,
+    "rule": {
+      "type": "killed_by_hero",
+      "heroNames": ["Mina"],
+      "killerHeroNames": ["Pocket"],
+      "target": 5
+    }
+  },
+  {
+    "id": "abrams_badge_of_honor",
+    "title": "Badge of Honor",
+    "description": "Get 10 kills while playing Abrams.",
+    "category": "Hero",
+    "icon": "BH",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Abrams"],
+      "stat": "kills",
+      "target": 10
+    }
+  },
+  {
+    "id": "apollo_top_of_class",
+    "title": "Top of the Class",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "TC",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Apollo"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "apollo_academic_rivalry",
+    "title": "Academic Rivalry",
+    "description": "Kill Graves 5 times as Apollo.",
+    "category": "Hero",
+    "icon": "AR",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Apollo"],
+      "targetHeroNames": ["Graves"],
+      "target": 5
+    }
+  },
+  {
+    "id": "billy_bad_to_bone",
+    "title": "Bad to the Bone",
+    "description": "Get 10 kills in one match.",
+    "category": "Hero",
+    "icon": "BB",
+    "heroIcon": "Billy",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Billy"],
+      "minKills": 10
+    }
+  },
+  {
+    "id": "billy_no_strings",
+    "title": "No Strings Attached",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "NS",
+    "heroIcon": "Billy",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Billy"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "calico_familiar_face",
+    "title": "A Familiar Face",
+    "description": "Get a kill on Graves.",
+    "category": "Hero",
+    "icon": "FF",
+    "heroIcon": "Calico",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Calico"],
+      "targetHeroNames": ["Graves"],
+      "target": 1
+    }
+  },
+  {
+    "id": "celeste_center_stage",
+    "title": "Center Stage",
+    "description": "Get 5 kills in one match.",
+    "category": "Hero",
+    "icon": "CS",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Celeste"],
+      "minKills": 5
+    }
+  },
+  {
+    "id": "danny_one_last_ride",
+    "title": "One Last Ride",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "OR",
+    "heroIcon": "Deadman Danny",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Deadman Danny"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "dynamo_helping_hand",
+    "title": "A Helping Hand",
+    "description": "Get 15 assists in one match.",
+    "category": "Hero",
+    "icon": "HH",
+    "heroIcon": "Dynamo",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Dynamo"],
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "greytalon_old_hunter",
+    "title": "Old Hunter",
+    "description": "Kill Graves 5 times.",
+    "category": "Hero",
+    "icon": "OH",
+    "heroIcon": "Grey Talon",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Grey Talon"],
+      "targetHeroNames": ["Graves"],
+      "target": 5
+    }
+  },
+  {
+    "id": "holliday_wanted",
+    "title": "Wanted Dead or Alive",
+    "description": "Get 10 kills in one match.",
+    "category": "Hero",
+    "icon": "WD",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Holliday"],
+      "minKills": 10
+    }
+  },
+  {
+    "id": "holliday_family_name",
+    "title": "The Family Name",
+    "description": "Win a match alongside Grey Talon.",
+    "category": "Hero",
+    "icon": "FN",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "with_ally_hero",
+      "heroNames": ["Holliday"],
+      "allyHeroNames": ["Grey Talon"],
+      "winOnly": true,
+      "minAssists": 0
+    }
+  },
+  {
+    "id": "infernus_burning_bridges",
+    "title": "Burning Bridges",
+    "description": "Kill Mina 5 times.",
+    "category": "Hero",
+    "icon": "BU",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Infernus"],
+      "targetHeroNames": ["Mina"],
+      "target": 5
+    }
+  },
+  {
+    "id": "infernus_last_call",
+    "title": "Last Call",
+    "description": "Win a match after getting 10 kills.",
+    "category": "Hero",
+    "icon": "LC",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Infernus"],
+      "winOnly": true,
+      "minKills": 10
+    }
+  },
+  {
+    "id": "geist_foundation",
+    "title": "The Geist Foundation",
+    "description": "Win 10 matches.",
+    "category": "Hero",
+    "icon": "GF",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Lady Geist"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "mcginnis_built_different",
+    "title": "Built Different",
+    "description": "Win a match with more objective damage than any other player on your team.",
+    "category": "Hero",
+    "icon": "BD",
+    "heroIcon": "McGinnis",
+    "rule": {
+      "type": "most_team_stat",
+      "heroNames": ["McGinnis"],
+      "stat": "boss_damage",
+      "winOnly": true
+    }
+  },
+  {
+    "id": "mirage_long_journey",
+    "title": "A Long Journey",
+    "description": "Win 10 matches as Mirage.",
+    "category": "Hero",
+    "icon": "LJ",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Mirage"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "mokrill_partners_in_crime",
+    "title": "Partners in Crime",
+    "description": "Get 15 assists.",
+    "category": "Hero",
+    "icon": "PC",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Mo & Krill"],
+      "stat": "assists",
+      "target": 15
+    }
+  },
+  {
+    "id": "harrow_doctors_orders",
+    "title": "Doctor's Orders",
+    "description": "Heal 10,000 health across multiple matches.",
+    "category": "Hero",
+    "icon": "DO",
+    "heroIcon": "Nurse Harrow",
+    "rule": {
+      "type": "cumulative_meta_stat",
+      "heroNames": ["Nurse Harrow"],
+      "stat": "player_healing",
+      "target": 10000
+    }
+  },
+  {
+    "id": "harrow_no_second_opinion",
+    "title": "No Second Opinion",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "SO",
+    "heroIcon": "Nurse Harrow",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Nurse Harrow"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "paige_happy_ending",
+    "title": "A Happy Ending",
+    "description": "Win a match with at least 10 assists.",
+    "category": "Hero",
+    "icon": "HE",
+    "heroIcon": "Paige",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Paige"],
+      "winOnly": true,
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "paradox_deja_vu",
+    "title": "Déjà Vu",
+    "description": "Kill the same enemy twice within 60 seconds.",
+    "category": "Hero",
+    "icon": "DV",
+    "heroIcon": "Paradox",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["Paradox"],
+      "target": 2,
+      "windowSec": 60
+    }
+  },
+  {
+    "id": "pocket_formerly_engaged",
+    "title": "Formerly Engaged",
+    "description": "Kill Mina 5 times.",
+    "category": "Hero",
+    "icon": "FE",
+    "heroIcon": "Pocket",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Pocket"],
+      "targetHeroNames": ["Mina"],
+      "target": 5
+    }
+  },
+  {
+    "id": "ratking_king_sewers",
+    "title": "King of the Sewers",
+    "description": "Get 10 kills in one match.",
+    "category": "Hero",
+    "icon": "KS",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Rat King"],
+      "minKills": 10
+    }
+  },
+  {
+    "id": "ratking_royal_pest_control",
+    "title": "Royal Pest Control",
+    "description": "Kill Mo & Krill 5 times.",
+    "category": "Hero",
+    "icon": "RP",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Rat King"],
+      "targetHeroNames": ["Mo & Krill"],
+      "target": 5
+    }
+  },
+  {
+    "id": "rem_dream_team",
+    "title": "Dream Team",
+    "description": "Get 10 assists.",
+    "category": "Hero",
+    "icon": "DT",
+    "heroIcon": "Rem",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Rem"],
+      "stat": "assists",
+      "target": 10
+    }
+  },
+  {
+    "id": "rem_nap_time",
+    "title": "Nap Time",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "NT",
+    "heroIcon": "Rem",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Rem"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "seven_lightning_twice",
+    "title": "Lightning Never Strikes Twice",
+    "description": "Kill the same enemy twice within 30 seconds.",
+    "category": "Hero",
+    "icon": "LN",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["Seven"],
+      "target": 2,
+      "windowSec": 30
+    }
+  },
+  {
+    "id": "silver_pack_mentality",
+    "title": "Pack Mentality",
+    "description": "Win a match with 10 assists.",
+    "category": "Hero",
+    "icon": "PM",
+    "heroIcon": "Silver",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Silver"],
+      "winOnly": true,
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "solomon_strategist",
+    "title": "The Strategist",
+    "description": "Get 15 assists in one match.",
+    "category": "Hero",
+    "icon": "ST",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Solomon"],
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "solomon_kings_gambit",
+    "title": "A King's Gambit",
+    "description": "Win a match after being behind by 10,000 souls.",
+    "category": "Hero",
+    "icon": "KG",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "comeback_souls",
+      "heroNames": ["Solomon"],
+      "deficit": 10000,
+      "winOnly": true
+    }
+  },
+  {
+    "id": "venator_judgement_day",
+    "title": "Judgement Day",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "JD",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Venator"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "vindicta_deadeye",
+    "title": "Deadeye",
+    "description": "Get 5 headshot kills in one match.",
+    "category": "Hero",
+    "icon": "DE",
+    "heroIcon": "Vindicta",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Vindicta"],
+      "stat": "headshot_kills",
+      "target": 5
+    }
+  },
+  {
+    "id": "wraith_house_always_wins",
+    "title": "The House Always Wins",
+    "description": "Win 10 matches as Wraith.",
+    "category": "Hero",
+    "icon": "HW",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Wraith"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "yamato_one_last_duel",
+    "title": "One Last Duel",
+    "description": "Kill the same enemy 3 times in one match.",
+    "category": "Hero",
+    "icon": "LD",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["Yamato"],
+      "target": 3
+    }
+  },
+  {
+    "id": "gen_double_trouble",
+    "title": "Double Trouble",
+    "description": "Get 2 kills within 5 seconds.",
+    "category": "Combat",
+    "icon": "DT",
+    "rule": {
+      "type": "multikill_window",
+      "target": 2,
+      "windowSec": 5
+    }
+  },
+  {
+    "id": "gen_cleaning_up",
+    "title": "Cleaning Up",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Combat",
+    "icon": "CU",
+    "rule": {
+      "type": "multikill_window",
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "gen_wingman",
+    "title": "The Wingman",
+    "description": "Get 10 assists in a single match.",
+    "category": "Teamwork",
+    "icon": "WM",
+    "rule": {
+      "type": "single_match",
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "gen_patrons_blessing",
+    "title": "A Patron's Blessing",
+    "description": "Win 10 matches.",
+    "category": "General",
+    "icon": "PB",
+    "rule": {
+      "type": "cumulative",
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "gen_deal_with_devil",
+    "title": "A Deal With the Devil",
+    "description": "Win a match after being behind in souls by at least 10,000.",
+    "category": "General",
+    "icon": "DW",
+    "rule": {
+      "type": "comeback_souls",
+      "deficit": 10000,
+      "winOnly": true
+    }
+  },
+  {
+    "id": "gen_maelstrom_approaches",
+    "title": "The Maelstrom Approaches",
+    "description": "Play 100 matches.",
+    "category": "General",
+    "icon": "MA",
+    "rule": {
+      "type": "cumulative",
+      "stat": "matches",
+      "target": 100
+    }
+  },
+  {
+    "id": "gen_soul_for_a_soul",
+    "title": "Soul for a Soul",
+    "description": "Collect 100,000 souls over your career.",
+    "category": "General",
+    "icon": "SS",
+    "rule": {
+      "type": "cumulative",
+      "stat": "net_worth",
+      "target": 100000
+    }
+  },
+  {
+    "id": "gen_baxter_society",
+    "title": "The Baxter Society",
+    "description": "Get 100 ability-based kills.",
+    "category": "Combat",
+    "icon": "BS",
+    "rule": {
+      "type": "cumulative_meta_stat",
+      "stat": "ability_kills",
+      "target": 100
+    }
+  },
+  {
+    "id": "gen_final_ritual",
+    "title": "The Final Ritual",
+    "description": "Win 10 matches in a row.",
+    "category": "General",
+    "icon": "FR",
+    "rule": {
+      "type": "win_streak",
+      "target": 10
+    }
+  },
+  {
+    "id": "gen_one_wish",
+    "title": "One Wish",
+    "description": "Win a match without dying.",
+    "category": "General",
+    "icon": "OW",
+    "rule": {
+      "type": "single_match",
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "gen_new_yorks_finest",
+    "title": "New York's Finest",
+    "description": "Win a match while having the lowest death count on your team.",
+    "category": "General",
+    "icon": "NY",
+    "rule": {
+      "type": "lowest_team_deaths",
+      "winOnly": true
+    }
+  },
+  {
+    "id": "gen_main_character",
+    "title": "Main Character Syndrome",
+    "description": "Get 20 kills in one match.",
+    "category": "Combat",
+    "icon": "MC",
+    "rule": {
+      "type": "single_match",
+      "minKills": 20
+    }
+  },
+  {
+    "id": "gen_touch_grass",
+    "title": "Touch Grass",
+    "description": "Spend 80 minutes in a single match.",
+    "category": "Secret",
+    "icon": "TG",
+    "hidden": true,
+    "rule": {
+      "type": "single_match",
+      "minDurationSec": 4800
+    }
+  },
+  {
+    "id": "gen_respect_elders",
+    "title": "Respect the Elders",
+    "description": "Get killed by the same enemy 5 times in one match.",
+    "category": "Secret",
+    "icon": "RE",
+    "hidden": true,
+    "rule": {
+      "type": "repeat_death_by_same_enemy",
+      "target": 5
+    }
+  },
+  {
+    "id": "gen_the_nemesis",
+    "title": "The Nemesis",
+    "description": "Kill the same enemy player 5 times in one match.",
+    "category": "Combat",
+    "icon": "NM",
+    "rule": {
+      "type": "repeat_kill_window",
+      "target": 5
+    }
+  },
+  {
+    "id": "gen_cheapskate",
+    "title": "Cheapskate",
+    "description": "Win a match after purchasing no items.",
+    "category": "Secret",
+    "icon": "CS",
+    "hidden": true,
+    "rule": {
+      "type": "no_items_bought",
+      "winOnly": true
+    }
+  },
+  {
+    "id": "graves_necromancy_101",
+    "title": "Necromancy 101",
+    "description": "Get 10 kills and 10 assists in a single match.",
+    "category": "Hero",
+    "icon": "N1",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Graves"],
+      "minKills": 10,
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "graves_chemistry_partner",
+    "title": "What a Chemistry Partner!",
+    "description": "Kill Apollo 5 times while playing as Graves.",
+    "category": "Hero",
+    "icon": "CP",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "kill_hero",
+      "heroNames": ["Graves"],
+      "targetHeroNames": ["Apollo"],
+      "target": 5
+    }
+  },
+  {
+    "id": "graves_golden_boy_down",
+    "title": "Golden Boy Down",
+    "description": "Kill Apollo without dying in the same match.",
+    "category": "Hero",
+    "icon": "GB",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "kill_hero_single_match",
+      "heroNames": ["Graves"],
+      "targetHeroNames": ["Apollo"],
+      "target": 1,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "graves_blackmore_bully",
+    "title": "Blackmore Bully",
+    "description": "Kill Apollo, Mina, and Pocket at least once each in the same match.",
+    "category": "Hero",
+    "icon": "BB",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "kill_all_heroes_single_match",
+      "heroNames": ["Graves"],
+      "targetHeroNames": ["Apollo", "Mina", "Pocket"]
+    }
+  },
+  {
+    "id": "graves_mentor_proud",
+    "title": "The Mentor Will Be Proud",
+    "description": "Win a match with Graves while never dying.",
+    "category": "Hero",
+    "icon": "MP",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Graves"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "graves_worthy_apprentice",
+    "title": "A Worthy Apprentice",
+    "description": "Win 10 matches as Graves.",
+    "category": "Hero",
+    "icon": "WA",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Graves"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "graves_mentor_friend",
+    "title": "My Mentor, My Friend, My Only Friend!",
+    "description": "Get 50 kills using Graves' abilities.",
+    "category": "Hero",
+    "icon": "MF",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "cumulative_meta_stat",
+      "heroNames": ["Graves"],
+      "stat": "ability_kills",
+      "target": 50
+    }
+  },
+  {
+    "id": "graves_for_her_sake",
+    "title": "For Her Sake",
+    "description": "Win a match after getting at least 10 kills and 10 assists as Graves.",
+    "category": "Hero",
+    "icon": "FS",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Graves"],
+      "winOnly": true,
+      "minKills": 10,
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "ivy_for_sophia",
+    "title": "For Sophia!",
+    "description": "Get 10 assists while playing Ivy.",
+    "category": "Hero",
+    "icon": "FS",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Ivy"],
+      "stat": "assists",
+      "target": 10
+    }
+  },
+  {
+    "id": "ivy_savior_harlem",
+    "title": "The Savior of Spanish Harlem",
+    "description": "Win 10 matches as Ivy.",
+    "category": "Hero",
+    "icon": "SH",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Ivy"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "ivy_arroyo_way",
+    "title": "The Arroyo Way",
+    "description": "Finish a match with more assists than kills and win.",
+    "category": "Hero",
+    "icon": "AW",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "more_assists_than_kills",
+      "heroNames": ["Ivy"],
+      "winOnly": true
+    }
+  },
+  {
+    "id": "ivy_carlos_proud",
+    "title": "Carlos Would Be Proud",
+    "description": "Win a match without dying as Ivy.",
+    "category": "Hero",
+    "icon": "CP",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Ivy"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "ivy_no_more_nice",
+    "title": "No More Nice Gargoyle",
+    "description": "Kill an enemy 5 times in one match.",
+    "category": "Hero",
+    "icon": "NG",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["Ivy"],
+      "target": 5
+    }
+  },
+  {
+    "id": "ivy_good_example",
+    "title": "A Good Example",
+    "description": "Win a match with at least 15 assists.",
+    "category": "Hero",
+    "icon": "GE",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Ivy"],
+      "winOnly": true,
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "ivy_18_years",
+    "title": "18 Years of Work",
+    "description": "Get 100 kills as Ivy over multiple matches.",
+    "category": "Hero",
+    "icon": "18",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Ivy"],
+      "stat": "kills",
+      "target": 100
+    }
+  },
+  {
+    "id": "apollo_golden_standard",
+    "title": "Golden Standard",
+    "description": "Get 10 assists in a single match.",
+    "category": "Hero",
+    "icon": "GS",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Apollo"],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "apollo_extra_credit",
+    "title": "Extra Credit",
+    "description": "Win a match after getting 10 kills.",
+    "category": "Hero",
+    "icon": "EC",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Apollo"],
+      "winOnly": true,
+      "minKills": 10
+    }
+  },
+  {
+    "id": "bebop_demolition_expert",
+    "title": "Demolition Expert",
+    "description": "Deal 10,000 objective damage over multiple matches.",
+    "category": "Hero",
+    "icon": "DE",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "cumulative_meta_stat",
+      "heroNames": ["Bebop"],
+      "stat": "boss_damage",
+      "target": 10000
+    }
+  },
+  {
+    "id": "billy_rough_customer",
+    "title": "Rough Customer",
+    "description": "Get 5 melee kills in one match.",
+    "category": "Hero",
+    "icon": "RC",
+    "heroIcon": "Billy",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Billy"],
+      "stat": "melee_kills",
+      "target": 5
+    }
+  },
+  {
+    "id": "calico_quiet_professional",
+    "title": "Quiet Professional",
+    "description": "Get 10 assists across multiple matches.",
+    "category": "Hero",
+    "icon": "QP",
+    "heroIcon": "Calico",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Calico"],
+      "stat": "assists",
+      "target": 10
+    }
+  },
+  {
+    "id": "celeste_standing_ovation",
+    "title": "Standing Ovation",
+    "description": "Get 15 assists in one match.",
+    "category": "Hero",
+    "icon": "SO",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Celeste"],
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "celeste_encore",
+    "title": "Encore",
+    "description": "Get 3 kills within 30 seconds.",
+    "category": "Hero",
+    "icon": "EN",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Celeste"],
+      "target": 3,
+      "windowSec": 30
+    }
+  },
+  {
+    "id": "danny_fast_lane",
+    "title": "Fast Lane",
+    "description": "Get 3 kills within one minute.",
+    "category": "Hero",
+    "icon": "FL",
+    "heroIcon": "Deadman Danny",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Deadman Danny"],
+      "target": 3,
+      "windowSec": 60
+    }
+  },
+  {
+    "id": "haze_quiet_mouse",
+    "title": "Quiet as a Mouse",
+    "description": "Get 5 kills without dying in one match.",
+    "category": "Hero",
+    "icon": "QM",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Haze"],
+      "minKills": 5,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "holliday_high_noon",
+    "title": "High Noon",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "HN",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Holliday"],
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "holliday_bounty_hunter",
+    "title": "Bounty Hunter",
+    "description": "Kill 5 different enemy heroes in one match.",
+    "category": "Hero",
+    "icon": "BH",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Holliday"],
+      "target": 5
+    }
+  },
+  {
+    "id": "infernus_hot_streak",
+    "title": "Hot Streak",
+    "description": "Get 3 kills without dying.",
+    "category": "Hero",
+    "icon": "HS",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Infernus"],
+      "minKills": 3,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "kelvin_sub_zero",
+    "title": "Sub-Zero",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "SZ",
+    "heroIcon": "Kelvin",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Kelvin"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "geist_high_society",
+    "title": "High Society",
+    "description": "Get 10 assists in one match.",
+    "category": "Hero",
+    "icon": "HS",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Lady Geist"],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "lash_main_event",
+    "title": "Main Event",
+    "description": "Get 15 kills in one match.",
+    "category": "Hero",
+    "icon": "ME",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Lash"],
+      "minKills": 15
+    }
+  },
+  {
+    "id": "mirage_wanderers_fortune",
+    "title": "Wanderer's Fortune",
+    "description": "Win a match after being behind by 10,000 souls.",
+    "category": "Hero",
+    "icon": "WF",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "comeback_souls",
+      "heroNames": ["Mirage"],
+      "deficit": 10000,
+      "winOnly": true
+    }
+  },
+  {
+    "id": "harrow_rounds",
+    "title": "Rounds",
+    "description": "Get 15 assists in one match.",
+    "category": "Hero",
+    "icon": "RD",
+    "heroIcon": "Nurse Harrow",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Nurse Harrow"],
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "paige_page_turner",
+    "title": "Page Turner",
+    "description": "Get 3 kills within 30 seconds.",
+    "category": "Hero",
+    "icon": "PT",
+    "heroIcon": "Paige",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Paige"],
+      "target": 3,
+      "windowSec": 30
+    }
+  },
+  {
+    "id": "paige_best_seller",
+    "title": "Best Seller",
+    "description": "Win 10 matches as Paige.",
+    "category": "Hero",
+    "icon": "BS",
+    "heroIcon": "Paige",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Paige"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "paradox_time_loop",
+    "title": "Time Loop",
+    "description": "Kill the same enemy 3 times in one match.",
+    "category": "Hero",
+    "icon": "TL",
+    "heroIcon": "Paradox",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["Paradox"],
+      "target": 3
+    }
+  },
+  {
+    "id": "ratking_pest_problem",
+    "title": "Pest Problem",
+    "description": "Get 5 assists in one match.",
+    "category": "Hero",
+    "icon": "PP",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Rat King"],
+      "minAssists": 5
+    }
+  },
+  {
+    "id": "ratking_vermin_supreme",
+    "title": "Vermin Supreme",
+    "description": "Win 10 matches as Rat King.",
+    "category": "Hero",
+    "icon": "VS",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "cumulative",
+      "heroNames": ["Rat King"],
+      "stat": "wins",
+      "target": 10
+    }
+  },
+  {
+    "id": "seven_high_voltage",
+    "title": "High Voltage",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "HV",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Seven"],
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "shiv_cutthroat",
+    "title": "Cutthroat",
+    "description": "Get 5 kills without dying.",
+    "category": "Hero",
+    "icon": "CT",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Shiv"],
+      "minKills": 5,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "solomon_calculated_move",
+    "title": "Calculated Move",
+    "description": "Get 3 kills without dying.",
+    "category": "Hero",
+    "icon": "CM",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Solomon"],
+      "minKills": 3,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "solomon_royal_flush",
+    "title": "Royal Flush",
+    "description": "Win 5 matches in a row.",
+    "category": "Hero",
+    "icon": "RF",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "win_streak",
+      "heroNames": ["Solomon"],
+      "target": 5
+    }
+  },
+  {
+    "id": "doorman_five_star",
+    "title": "Five-Star Service",
+    "description": "Get 15 assists in one match.",
+    "category": "Hero",
+    "icon": "FS",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["The Doorman"],
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "venator_final_verdict",
+    "title": "Final Verdict",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "FV",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Venator"],
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "victor_reanimation",
+    "title": "Reanimation",
+    "description": "Get 5 assists in one match.",
+    "category": "Hero",
+    "icon": "RA",
+    "heroIcon": "Victor",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Victor"],
+      "minAssists": 5
+    }
+  },
+  {
+    "id": "victor_unbreakable_will",
+    "title": "Unbreakable Will",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "UW",
+    "heroIcon": "Victor",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Victor"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "vyper_cold_blooded",
+    "title": "Cold-Blooded",
+    "description": "Get 5 kills without dying.",
+    "category": "Hero",
+    "icon": "CB",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Vyper"],
+      "minKills": 5,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "warden_order_restored",
+    "title": "Order Restored",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "OR",
+    "heroIcon": "Warden",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Warden"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "warden_wanted_list",
+    "title": "Wanted List",
+    "description": "Kill 5 different enemy heroes in one match.",
+    "category": "Hero",
+    "icon": "WL",
+    "heroIcon": "Warden",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Warden"],
+      "target": 5
+    }
+  },
+  {
+    "id": "wraith_sleight_of_hand",
+    "title": "Sleight of Hand",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "SH",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Wraith"],
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "wraith_high_roller",
+    "title": "High Roller",
+    "description": "Win a match with 15 or more kills.",
+    "category": "Hero",
+    "icon": "HR",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Wraith"],
+      "winOnly": true,
+      "minKills": 15
+    }
+  },
+  {
+    "id": "yamato_unbreakable_resolve",
+    "title": "Unbreakable Resolve",
+    "description": "Win a match without dying.",
+    "category": "Hero",
+    "icon": "UR",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Yamato"],
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "yamato_perfect_cut",
+    "title": "Perfect Cut",
+    "description": "Get 3 kills with abilities in one match.",
+    "category": "Hero",
+    "icon": "PC",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Yamato"],
+      "stat": "ability_kills",
+      "target": 3
+    }
+  },
+  {
+    "id": "cross_no_hard_feelings",
+    "title": "No Hard Feelings",
+    "description": "As Graves, win a match alongside Apollo.",
+    "category": "Secret",
+    "icon": "NH",
+    "heroIcon": "Graves",
+    "hidden": true,
+    "rule": {
+      "type": "with_ally_hero",
+      "heroNames": ["Graves"],
+      "allyHeroNames": ["Apollo"],
+      "winOnly": true,
+      "minAssists": 0
+    }
+  },
+  {
+    "id": "cross_bad_blood",
+    "title": "Bad Blood",
+    "description": "As Mina, kill Pocket 5 times without dying once.",
+    "category": "Secret",
+    "icon": "BB",
+    "heroIcon": "Mina",
+    "hidden": true,
+    "rule": {
+      "type": "kill_hero_single_match",
+      "heroNames": ["Mina"],
+      "targetHeroNames": ["Pocket"],
+      "target": 5,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "cross_unfinished_business",
+    "title": "Unfinished Business",
+    "description": "As Mina, kill Pocket, then win the match without dying.",
+    "category": "Secret",
+    "icon": "UB",
+    "heroIcon": "Mina",
+    "hidden": true,
+    "rule": {
+      "type": "kill_hero_single_match",
+      "heroNames": ["Mina"],
+      "targetHeroNames": ["Pocket"],
+      "target": 1,
+      "winOnly": true,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "cross_good_samaritan",
+    "title": "The Good Samaritan",
+    "description": "As Ivy, finish a match with 20 assists and zero deaths.",
+    "category": "Secret",
+    "icon": "GS",
+    "heroIcon": "Ivy",
+    "hidden": true,
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Ivy"],
+      "minAssists": 20,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "cross_bloodline",
+    "title": "Bloodline",
+    "description": "As Mina, get 20 kills without dying.",
+    "category": "Secret",
+    "icon": "BL",
+    "heroIcon": "Mina",
+    "hidden": true,
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mina"],
+      "minKills": 20,
+      "maxDeaths": 0
+    }
   }
 ]
