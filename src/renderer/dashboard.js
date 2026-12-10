@@ -17,12 +17,6 @@ const elements = {
   activePlayerLabel: document.getElementById('activePlayerLabel'),
   cornerSelect: document.getElementById('cornerSelect'),
   soundToggle: document.getElementById('soundToggle'),
-  toggleTestToolsBtn: document.getElementById('toggleTestToolsBtn'),
-  testToolsRow: document.getElementById('testToolsRow'),
-  testToastBtn: document.getElementById('testToastBtn'),
-  unlockTestBtn: document.getElementById('unlockTestBtn'),
-  simulateMatchBtn: document.getElementById('simulateMatchBtn'),
-  resetProgressBtn: document.getElementById('resetProgressBtn'),
   feedbackBanner: document.getElementById('feedbackBanner'),
   showingCount: document.getElementById('showingCount'),
   matchCountLabel: document.getElementById('matchCountLabel'),
@@ -216,6 +210,23 @@ function renderAchievementsGrid() {
     const entry = document.createElement('div');
     entry.className = `ach-entry ${prog.unlocked ? 'unlocked' : 'locked'}`;
 
+    const iconBox = document.createElement('div');
+    iconBox.className = 'ach-icon-box';
+    if (isHiddenLocked) {
+      iconBox.textContent = '?';
+    } else if (ach.resolvedIconUrl) {
+      const img = document.createElement('img');
+      img.className = 'ach-pixel-icon';
+      img.src = ach.resolvedIconUrl;
+      img.alt = '';
+      iconBox.appendChild(img);
+    } else {
+      iconBox.textContent = ach.icon || 'DL';
+    }
+
+    const content = document.createElement('div');
+    content.className = 'ach-content';
+
     const heroNames = Array.isArray(ach.rule?.heroNames) ? ach.rule.heroNames : [];
     const label =
       (ach.category === 'Hero' || ach.category === 'Secret') && heroNames.length > 0
@@ -240,9 +251,11 @@ function renderAchievementsGrid() {
       ? '[------------] ???'
       : `${bar} ${prog.current}/${prog.target}${unlockText}`;
 
-    entry.appendChild(head);
-    entry.appendChild(desc);
-    entry.appendChild(meta);
+    content.appendChild(head);
+    content.appendChild(desc);
+    content.appendChild(meta);
+    entry.appendChild(iconBox);
+    entry.appendChild(content);
     elements.achievementGrid.appendChild(entry);
   }
 }
@@ -334,39 +347,6 @@ elements.cornerSelect.addEventListener('change', async () => {
 
 elements.soundToggle.addEventListener('change', async () => {
   await api.saveSettings({ soundEnabled: elements.soundToggle.checked });
-});
-
-elements.toggleTestToolsBtn.addEventListener('click', () => {
-  const isHidden = elements.testToolsRow.classList.toggle('hidden');
-  elements.toggleTestToolsBtn.textContent = isHidden ? '[TEST TOOLS]' : '[HIDE TEST TOOLS]';
-});
-
-elements.testToastBtn.addEventListener('click', async () => {
-  await api.triggerTestToast('test_first_unlock');
-  showFeedback('Sent test popup to overlay.');
-});
-
-elements.unlockTestBtn.addEventListener('click', async () => {
-  const res = await api.unlockTestAchievement();
-  showFeedback(
-    res.alreadyUnlocked
-      ? 'System Check already unlocked — replayed overlay popup.'
-      : 'Unlocked "System Check" and triggered overlay popup.'
-  );
-});
-
-elements.simulateMatchBtn.addEventListener('click', async () => {
-  const res = await api.simulateMatch();
-  if (res.newlyUnlocked && res.newlyUnlocked.length > 0) {
-    showFeedback(`Simulated Mina match unlocked: ${res.newlyUnlocked.join(', ')}`);
-  } else {
-    showFeedback('Simulated Mina match added to cumulative progress.');
-  }
-});
-
-elements.resetProgressBtn.addEventListener('click', async () => {
-  await api.resetProgress();
-  showFeedback('Progress reset. Only new matches from now on will count.');
 });
 
 for (const tab of document.querySelectorAll('.tab')) {

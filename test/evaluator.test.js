@@ -97,7 +97,7 @@ test('matches before minStartTime are ignored and cannot unlock achievements', (
     minStartTime: cutoff
   });
   assert.equal(oldOnly.trackedMatchCount, 0);
-  assert.equal(oldOnly.progressMap.test_first_unlock.unlocked, false);
+  assert.equal(oldOnly.progressMap.first_victory.unlocked, false);
   assert.equal(oldOnly.progressMap.mina_pocket_5ka.unlocked, false);
   assert.equal(oldOnly.progressMap.mina_25_kills.unlocked, false);
   assert.equal(oldOnly.progressMap.mina_25_kills.current, 0);
@@ -112,7 +112,7 @@ test('matches before minStartTime are ignored and cannot unlock achievements', (
     minStartTime: cutoff
   });
   assert.equal(withNewMatch.trackedMatchCount, 1);
-  assert.equal(withNewMatch.progressMap.test_first_unlock.unlocked, true);
+  assert.equal(withNewMatch.progressMap.first_victory.unlocked, true);
   assert.equal(withNewMatch.progressMap.mina_pocket_5ka.unlocked, true);
   assert.equal(withNewMatch.progressMap.mina_25_kills.unlocked, false);
   assert.equal(withNewMatch.progressMap.mina_25_kills.current, 4);
@@ -635,4 +635,38 @@ test('storage preserves trackingStartedAt: 0 when includeOldMatches is enabled',
   assert.equal(loaded.settings.includeOldMatches, true);
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+test('every hero has at least 3 achievements and Abrams UNBIND YOUR PARRY BUTTON works', () => {
+  const counts = {};
+  for (const ach of achievements) {
+    if (ach.heroIcon) {
+      counts[ach.heroIcon] = (counts[ach.heroIcon] || 0) + 1;
+    }
+  }
+  for (const [hero, count] of Object.entries(counts)) {
+    assert.ok(count >= 3, `${hero} only has ${count} achievements`);
+  }
+
+  const nineMelee = evaluateAchievements({
+    achievements,
+    heroesByName,
+    matches: [{ match_id: 400, account_id: 1, hero_id: 6, start_time: 100 }],
+    metadataByMatchId: {
+      400: { players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 6, stats: [{ melee_kills: 9 }] }] }
+    }
+  });
+  assert.equal(nineMelee.progressMap.abrams_unbind_parry.unlocked, false);
+  assert.equal(nineMelee.progressMap.abrams_unbind_parry.current, 9);
+
+  const tenMelee = evaluateAchievements({
+    achievements,
+    heroesByName,
+    matches: [{ match_id: 401, account_id: 1, hero_id: 6, start_time: 200 }],
+    metadataByMatchId: {
+      401: { players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 6, stats: [{ melee_kills: 10 }] }] }
+    }
+  });
+  assert.equal(tenMelee.progressMap.abrams_unbind_parry.unlocked, true);
+  assert.equal(tenMelee.progressMap.abrams_unbind_parry.current, 10);
 });

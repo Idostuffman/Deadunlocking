@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 const { fetchHeroes, fetchMatchHistory, fetchMatchMetadata, fetchReplayEvents, normalizeSteamId, searchSteamPlayers } = require('./engine/api');
 const { evaluateAchievements, matchesHeroFilter } = require('./engine/evaluator');
@@ -78,15 +79,40 @@ function clearRuntimeCache() {
   persistCache();
 }
 
+function slugifyHeroName(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+}
+
 function loadAchievementsDefinitions() {
   const filePath = path.join(__dirname, '..', 'data', 'achievements.json');
   const raw = fs.readFileSync(filePath, 'utf8');
   const list = JSON.parse(raw);
   return list.map((item) => {
-    const heroEntry = item.heroIcon ? heroesData.byName[item.heroIcon.toLowerCase()] : null;
+    let resolvedIconUrl = '';
+    if (item.heroIcon) {
+      const localPath = path.join(__dirname, '..', 'assets', 'heroes', `${slugifyHeroName(item.heroIcon)}.png`);
+      if (fs.existsSync(localPath)) {
+        resolvedIconUrl = pathToFileURL(localPath).href;
+      } else {
+        const heroEntry = heroesData.byName[item.heroIcon.toLowerCase()];
+        resolvedIconUrl = heroEntry?.icon || '';
+      }
+    } else {
+      const patronFile =
+        item.category === 'General' || item.category === 'Teamwork'
+          ? 'patron_sapphire.png'
+          : 'patron_amber.png';
+      const patronPath = path.join(__dirname, '..', 'assets', 'icons', patronFile);
+      if (fs.existsSync(patronPath)) {
+        resolvedIconUrl = pathToFileURL(patronPath).href;
+      }
+    }
     return {
       ...item,
-      resolvedIconUrl: heroEntry?.icon || ''
+      resolvedIconUrl
     };
   });
 }
@@ -194,14 +220,6 @@ function createTray() {
     {
       label: 'Open',
       click: () => showDashboardWindow()
-    },
-    {
-      label: 'Test Overlay Popup',
-      click: () => {
-        const target =
-          achievementsList.find((a) => a.id === 'test_first_unlock') || achievementsList[0];
-        if (target) sendToastToOverlay(target);
-      }
     },
     { type: 'separator' },
     {
@@ -555,78 +573,6 @@ function registerIpcHandlers() {
     } catch (err) {
       return { ok: false, error: err.message || 'Steam search failed.', profiles: [] };
     }
-  });
-
-  ipcMain.handle('app:triggerTestToast', (_event, achievementId) => {
-    const target =
-      achievementsList.find((a) => a.id === achievementId) ||
-      achievementsList.find((a) => a.id === 'test_first_unlock') ||
-      achievementsList[0];
-
-    if (target) {
-      sendToastToOverlay(target);
-    }
-    return { ok: true };
-  });
-
-  ipcMain.handle('app:unlockTestAchievement', () => {
-    const target = achievementsList.find((a) => a.id === 'test_first_unlock') || achievementsList[0];
-    if (!target) return { ok: false };
-
-    const alreadyUnlocked = Boolean(appState.unlocks[target.id]);
-    if (!alreadyUnlocked) {
-      appState.unlocks[target.id] = {
-        unlockedAt: new Date().toISOString(),
-        matchId: 'test-unlock',
-        source: 'manual-test'
-      };
-      recomputeProgress();
-      saveState(getStateFilePath(), appState);
-      broadcastState();
-    }
-    sendToastToOverlay(target);
-    return { ok: true, alreadyUnlocked };
-  });
-
-  ipcMain.handle('app:simulateMatch', () => {
-    const mina = heroesData.byName['mina'];
-    const minaId = mina ? mina.id : 63;
-
-    const syntheticMatch = {
-      match_id: Date.now(),
-      hero_id: minaId,
-      player_kills: 4,
-      player_assists: 3,
-      player_deaths: 1,
-      denies: 5,
-      last_hits: 64,
-      net_worth: 22400,
-      player_match_outcome: 1,
-      start_time: nowEpochSeconds()
-    };
-
-    cachedMatches = [...cachedMatches, syntheticMatch];
-    const result = recomputeProgress(cachedMatches);
-    appState.matchCount = result.trackedMatchCount;
-    saveState(getStateFilePath(), appState);
-    persistCache();
-    broadcastState();
-
-    dispatchUnlockToasts(result.newlyUnlocked);
-    return { ok: true, newlyUnlocked: result.newlyUnlocked.map((a) => a.title) };
-  });
-
-  ipcMain.handle('app:resetProgress', () => {
-    appState.unlocks = {};
-    appState.lastSyncedAt = null;
-    appState.matchCount = 0;
-    appState.trackingStartedAt = nowEpochSeconds();
-    appState.historicalBackfillComplete = true;
-    clearRuntimeCache();
-    recomputeProgress([]);
-    saveState(getStateFilePath(), appState);
-    broadcastState();
-    return { ok: true };
   });
 }
 

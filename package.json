@@ -5,12 +5,34 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test test/evaluator.test.js"
-  },
-  "devDependencies": {
-    "electron": "^35.0.0"
+    "test": "node --test test/evaluator.test.js",
+    "build": "electron-builder --win portable",
+    "build:installer": "electron-builder --win nsis"
   },
   "dependencies": {
     "fzstd": "^0.1.1"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.deadlock.achievements",
+    "productName": "Deadlock Achievements",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "data/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icons/app_icon.png",
+      "target": [
+        "portable"
+      ]
+    }
   }
 }

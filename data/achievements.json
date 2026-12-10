@@ -1,17 +1,5 @@
 [
   {
-    "id": "test_first_unlock",
-    "title": "System Check",
-    "description": "Play 1 match of Deadlock — or click 'Unlock Test Achievement' to verify your overlay.",
-    "category": "Test",
-    "icon": "SC",
-    "rule": {
-      "type": "cumulative",
-      "stat": "matches",
-      "target": 1
-    }
-  },
-  {
     "id": "mina_pocket_5ka",
     "title": "Night & Case",
     "description": "Get 5 or more combined Kills + Assists in a single match as Mina or Pocket.",
@@ -431,20 +419,6 @@
       "type": "single_match",
       "heroNames": ["Dynamo"],
       "minAssists": 15
-    }
-  },
-  {
-    "id": "greytalon_old_hunter",
-    "title": "Old Hunter",
-    "description": "Kill Graves 5 times.",
-    "category": "Hero",
-    "icon": "OH",
-    "heroIcon": "Grey Talon",
-    "rule": {
-      "type": "kill_hero",
-      "heroNames": ["Grey Talon"],
-      "targetHeroNames": ["Graves"],
-      "target": 5
     }
   },
   {
@@ -1773,6 +1747,526 @@
       "heroNames": ["Mina"],
       "minKills": 20,
       "maxDeaths": 0
+    }
+  },
+  {
+    "id": "abrams_unbind_parry",
+    "title": "UNBIND YOUR PARRY BUTTON",
+    "description": "Get 10 melee kills in a single match.",
+    "category": "Hero",
+    "icon": "UP",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Abrams"],
+      "stat": "melee_kills",
+      "target": 10
+    }
+  },
+  {
+    "id": "abrams_hardboiled",
+    "title": "Hardboiled",
+    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "category": "Hero",
+    "icon": "HB",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Abrams"],
+      "winOnly": true,
+      "minKills": 12,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "bebop_scrap_surgeon",
+    "title": "Scrap Surgeon",
+    "description": "Get 8 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Bebop"],
+      "stat": "ability_kills",
+      "target": 8
+    }
+  },
+  {
+    "id": "bebop_bomb_squad",
+    "title": "Bomb Squad",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "BS",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Bebop"],
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "dynamo_event_horizon",
+    "title": "Event Horizon",
+    "description": "Win a match with at least 20 assists and 2 or fewer deaths.",
+    "category": "Hero",
+    "icon": "EH",
+    "heroIcon": "Dynamo",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Dynamo"],
+      "winOnly": true,
+      "minAssists": 20,
+      "maxDeaths": 2
+    }
+  },
+  {
+    "id": "dynamo_tenure_track",
+    "title": "Tenure Track",
+    "description": "Heal at least 12,000 health in a single match.",
+    "category": "Hero",
+    "icon": "TT",
+    "heroIcon": "Dynamo",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Dynamo"],
+      "stat": "player_healing",
+      "target": 12000
+    }
+  },
+  {
+    "id": "haze_phantom_ace",
+    "title": "Phantom Ace",
+    "description": "Get 4 kills within 15 seconds.",
+    "category": "Hero",
+    "icon": "PA",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Haze"],
+      "target": 4,
+      "windowSec": 15
+    }
+  },
+  {
+    "id": "haze_surgical_precision",
+    "title": "Surgical Precision",
+    "description": "Get 6 headshot kills in a single match.",
+    "category": "Hero",
+    "icon": "SP",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Haze"],
+      "stat": "headshot_kills",
+      "target": 6
+    }
+  },
+  {
+    "id": "kelvin_absolute_zero",
+    "title": "Absolute Zero",
+    "description": "Win a match with at least 18 assists and 0 deaths.",
+    "category": "Hero",
+    "icon": "AZ",
+    "heroIcon": "Kelvin",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Kelvin"],
+      "winOnly": true,
+      "minAssists": 18,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "kelvin_frostbite",
+    "title": "Frostbite",
+    "description": "Get 7 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "FB",
+    "heroIcon": "Kelvin",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Kelvin"],
+      "stat": "ability_kills",
+      "target": 7
+    }
+  },
+  {
+    "id": "lash_showstopper",
+    "title": "Showstopper",
+    "description": "Get 4 kills within 15 seconds.",
+    "category": "Hero",
+    "icon": "SH",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Lash"],
+      "target": 4,
+      "windowSec": 15
+    }
+  },
+  {
+    "id": "lash_flawless_ego",
+    "title": "Flawless Ego",
+    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "category": "Hero",
+    "icon": "FE",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Lash"],
+      "winOnly": true,
+      "minKills": 12,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "mcginnis_one_woman_army",
+    "title": "One-Woman Army",
+    "description": "Deal at least 25,000 objective damage in a single match.",
+    "category": "Hero",
+    "icon": "OW",
+    "heroIcon": "McGinnis",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["McGinnis"],
+      "stat": "boss_damage",
+      "target": 25000
+    }
+  },
+  {
+    "id": "mcginnis_factory_reset",
+    "title": "Factory Reset",
+    "description": "Get 8 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "FR",
+    "heroIcon": "McGinnis",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["McGinnis"],
+      "stat": "ability_kills",
+      "target": 8
+    }
+  },
+  {
+    "id": "mokrill_tunnel_vision",
+    "title": "Tunnel Vision",
+    "description": "Kill the same enemy 4 times in a single match.",
+    "category": "Hero",
+    "icon": "TV",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["Mo & Krill"],
+      "target": 4
+    }
+  },
+  {
+    "id": "mokrill_untouchable_duo",
+    "title": "Untouchable Duo",
+    "description": "Win a match with at least 15 assists and 0 deaths.",
+    "category": "Hero",
+    "icon": "UD",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mo & Krill"],
+      "winOnly": true,
+      "minAssists": 15,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "shiv_execution_order",
+    "title": "Execution Order",
+    "description": "Get 4 kills within 15 seconds.",
+    "category": "Hero",
+    "icon": "EO",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Shiv"],
+      "target": 4,
+      "windowSec": 15
+    }
+  },
+  {
+    "id": "shiv_bloodletting",
+    "title": "Bloodletting",
+    "description": "Kill all 6 different enemy heroes in a single match.",
+    "category": "Hero",
+    "icon": "BL",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Shiv"],
+      "target": 6
+    }
+  },
+  {
+    "id": "silver_apex_predator",
+    "title": "Apex Predator",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "AP",
+    "heroIcon": "Silver",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Silver"],
+      "target": 3,
+      "windowSec": 10
+    }
+  },
+  {
+    "id": "silver_alpha_hunt",
+    "title": "Alpha Hunt",
+    "description": "Kill all 6 different enemy heroes in a single match.",
+    "category": "Hero",
+    "icon": "AH",
+    "heroIcon": "Silver",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Silver"],
+      "target": 6
+    }
+  },
+  {
+    "id": "doorman_no_tip",
+    "title": "No Tip",
+    "description": "Win a match with at least 15 assists and 0 deaths.",
+    "category": "Hero",
+    "icon": "NT",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["The Doorman"],
+      "winOnly": true,
+      "minAssists": 15,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "doorman_express_checkout",
+    "title": "Express Checkout",
+    "description": "Kill the same enemy twice within 45 seconds.",
+    "category": "Hero",
+    "icon": "EC",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "repeat_kill_window",
+      "heroNames": ["The Doorman"],
+      "target": 2,
+      "windowSec": 45
+    }
+  },
+  {
+    "id": "vindicta_one_shot_legacy",
+    "title": "One-Shot Legacy",
+    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "category": "Hero",
+    "icon": "OS",
+    "heroIcon": "Vindicta",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Vindicta"],
+      "winOnly": true,
+      "minKills": 12,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "vindicta_clean_sweep",
+    "title": "Clean Sweep",
+    "description": "Kill all 6 different enemy heroes in a single match.",
+    "category": "Hero",
+    "icon": "CS",
+    "heroIcon": "Vindicta",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Vindicta"],
+      "target": 6
+    }
+  },
+  {
+    "id": "vyper_venom_spree",
+    "title": "Venom Spree",
+    "description": "Get 4 kills within 15 seconds.",
+    "category": "Hero",
+    "icon": "VS",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Vyper"],
+      "target": 4,
+      "windowSec": 15
+    }
+  },
+  {
+    "id": "vyper_lane_predator",
+    "title": "Lane Predator",
+    "description": "Deny 15 or more soul orbs in a single match.",
+    "category": "Hero",
+    "icon": "LP",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Vyper"],
+      "minDenies": 15
+    }
+  },
+  {
+    "id": "calico_apex_assassin",
+    "title": "Apex Assassin",
+    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "category": "Hero",
+    "icon": "AA",
+    "heroIcon": "Calico",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Calico"],
+      "winOnly": true,
+      "minKills": 12,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "danny_full_throttle",
+    "title": "Full Throttle",
+    "description": "Get 8 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "FT",
+    "heroIcon": "Deadman Danny",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Deadman Danny"],
+      "stat": "ability_kills",
+      "target": 8
+    }
+  },
+  {
+    "id": "geist_crimson_ledger",
+    "title": "Crimson Ledger",
+    "description": "Get 8 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "CL",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Lady Geist"],
+      "stat": "ability_kills",
+      "target": 8
+    }
+  },
+  {
+    "id": "mirage_desert_marksman",
+    "title": "Desert Marksman",
+    "description": "Deny 15 or more soul orbs in a single match.",
+    "category": "Hero",
+    "icon": "DM",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Mirage"],
+      "minDenies": 15
+    }
+  },
+  {
+    "id": "paradox_chrono_sniper",
+    "title": "Chrono Sniper",
+    "description": "Get 5 headshot kills in a single match.",
+    "category": "Hero",
+    "icon": "CS",
+    "heroIcon": "Paradox",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Paradox"],
+      "stat": "headshot_kills",
+      "target": 5
+    }
+  },
+  {
+    "id": "pocket_loaded_briefcase",
+    "title": "Loaded Briefcase",
+    "description": "Get 8 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "LB",
+    "heroIcon": "Pocket",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Pocket"],
+      "stat": "ability_kills",
+      "target": 8
+    }
+  },
+  {
+    "id": "rem_lucid_nightmare",
+    "title": "Lucid Nightmare",
+    "description": "Win a match with at least 15 assists and 0 deaths.",
+    "category": "Hero",
+    "icon": "LN",
+    "heroIcon": "Rem",
+    "rule": {
+      "type": "single_match",
+      "heroNames": ["Rem"],
+      "winOnly": true,
+      "minAssists": 15,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "seven_overload",
+    "title": "Overload",
+    "description": "Get 10 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "OL",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Seven"],
+      "stat": "ability_kills",
+      "target": 10
+    }
+  },
+  {
+    "id": "venator_purge",
+    "title": "The Purge",
+    "description": "Kill all 6 different enemy heroes in a single match.",
+    "category": "Hero",
+    "icon": "TP",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": ["Venator"],
+      "target": 6
+    }
+  },
+  {
+    "id": "victor_unstoppable_force",
+    "title": "Unstoppable Force",
+    "description": "Get 6 melee kills in a single match.",
+    "category": "Hero",
+    "icon": "UF",
+    "heroIcon": "Victor",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": ["Victor"],
+      "stat": "melee_kills",
+      "target": 6
+    }
+  },
+  {
+    "id": "warden_iron_hand",
+    "title": "Iron Hand",
+    "description": "Get 3 kills within 10 seconds.",
+    "category": "Hero",
+    "icon": "IH",
+    "heroIcon": "Warden",
+    "rule": {
+      "type": "multikill_window",
+      "heroNames": ["Warden"],
+      "target": 3,
+      "windowSec": 10
     }
   }
 ]
