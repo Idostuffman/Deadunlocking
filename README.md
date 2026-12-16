@@ -40,10 +40,6 @@
 
 ## WHAT THIS CONTRAPTION DOES
 It helps you, (yes you, you good mensch reading this!), see and unlock **329 different Field Deeds** in different catagories (General, Combat, Teamwork and also Secret dossiers)
-![alt text](image.png)
----
-
-## FIELD PREVIEW
 
 ![Deadunlocking Heroes Overview](assets/screenshots/heroes_view.png)
 
