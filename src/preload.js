@@ -4,6 +4,11 @@ contextBridge.exposeInMainWorld('deadlockAchievements', {
   getState: () => ipcRenderer.invoke('app:getState'),
   saveSettings: (settings) => ipcRenderer.invoke('app:saveSettings', settings),
   searchPlayers: (query) => ipcRenderer.invoke('app:searchPlayers', query),
+  resetProgress: () => ipcRenderer.invoke('app:resetProgress'),
+  exportProgress: () => ipcRenderer.invoke('app:exportProgress'),
+  importProgress: () => ipcRenderer.invoke('app:importProgress'),
+  pickSoundFile: () => ipcRenderer.invoke('app:pickSoundFile'),
+  openExternal: (url) => ipcRenderer.invoke('app:openExternal', url),
   notifyOverlayIdle: () => ipcRenderer.send('overlay:idle'),
   onStateUpdated: (callback) => {
     const handler = (_event, state) => callback(state);

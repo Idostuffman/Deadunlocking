@@ -1,4 +1,5 @@
-const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage, dialog, shell, globalShortcut } = require('electron');
+const { execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -11,10 +12,24 @@ const OVERLAY_WIDTH = 360;
 const OVERLAY_HEIGHT = 110;
 const OVERLAY_MARGIN = 16;
 
+const launchedInWatchMode = process.argv.includes('--watch-deadlock');
+const gotSingleInstanceLock = app.requestSingleInstanceLock();
+if (!gotSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    showDashboardWindow();
+  });
+}
+
 let dashboardWindow = null;
 let overlayWindow = null;
 let tray = null;
 let pollTimer = null;
+let deadlockWatchTimer = null;
+let wasDeadlockRunning = false;
+let deadlockRunning = false;
+let registeredHotkey = '';
 let isQuitting = false;
 
 let heroesData = { byId: {}, byName: {} };
@@ -27,6 +42,8 @@ let replayQueriedMatches = new Set();
 let lastProgressMap = {};
 let isChecking = false;
 let replayQueueRunning = false;
+let scanStatus = '';
+let updateInfo = null;
 
 function getStateFilePath() {
   return path.join(app.getPath('userData'), 'deadlock-achievements-state.json');
@@ -51,13 +68,15 @@ function trimMatchMetadata(meta) {
       stats: (p.stats || []).map((s) => ({
         net_worth: s.net_worth,
         boss_damage: s.boss_damage,
+        player_damage: s.player_damage,
         player_healing: s.player_healing,
         headshot_kills: s.headshot_kills,
         ability_kills: s.ability_kills,
         melee_kills: s.melee_kills
       }))
     })),
-    damage_matrix: meta.damage_matrix || null
+    damage_matrix: meta.damage_matrix || null,
+    is_street_brawl: Boolean(meta.game_mode === 4 || (Array.isArray(meta.street_brawl_rounds) && meta.street_brawl_rounds.length > 0))
   };
 }
 
@@ -212,8 +231,16 @@ function createTrayIcon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 
+function getAppIconPath() {
+  return path.join(__dirname, '..', 'assets', 'icons', 'app_icon.png');
+}
+
 function createTray() {
-  tray = new Tray(createTrayIcon());
+  const iconPath = getAppIconPath();
+  const trayImage = fs.existsSync(iconPath)
+    ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 })
+    : createTrayIcon();
+  tray = new Tray(trayImage);
   tray.setToolTip('Deadlock Achievements');
 
   const contextMenu = Menu.buildFromTemplate([
@@ -242,6 +269,7 @@ function createDashboardWindow() {
     minWidth: 860,
     minHeight: 600,
     backgroundColor: '#000000',
+    icon: getAppIconPath(),
     title: 'DEADLOCK ACHIEVEMENTS',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -274,8 +302,144 @@ function buildPublicState() {
     heroesCount: Object.keys(heroesData.byId).length,
     trackingStartedAt: appState.trackingStartedAt,
     matchCount: appState.matchCount,
-    isChecking
+    isChecking,
+    scanStatus,
+    updateInfo,
+    deadlockRunning
   };
+}
+
+function setScanStatus(status) {
+  scanStatus = status || '';
+  broadcastState();
+}
+
+function applyAutostartSettings(settings) {
+  try {
+    if (settings?.startWithDeadlock) {
+      app.setLoginItemSettings({
+        openAtLogin: true,
+        args: ['--watch-deadlock']
+      });
+    } else {
+      app.setLoginItemSettings({
+        openAtLogin: false,
+        args: []
+      });
+    }
+  } catch {
+  }
+}
+
+function checkDeadlockRunning() {
+  return new Promise((resolve) => {
+    execFile('tasklist', ['/FI', 'IMAGENAME eq project8.exe', '/NH'], { windowsHide: true }, (err, stdout) => {
+      if (err || !stdout) {
+        resolve(false);
+        return;
+      }
+      resolve(stdout.toLowerCase().includes('project8.exe'));
+    });
+  });
+}
+
+function toggleDashboardWindow() {
+  if (dashboardWindow && !dashboardWindow.isDestroyed() && dashboardWindow.isVisible() && dashboardWindow.isFocused()) {
+    dashboardWindow.hide();
+    return;
+  }
+  showDashboardWindow();
+}
+
+function applyGlobalHotkey(accelerator) {
+  try {
+    if (registeredHotkey) {
+      globalShortcut.unregister(registeredHotkey);
+      registeredHotkey = '';
+    }
+    const next = String(accelerator || '').trim();
+    if (!next) return { ok: true };
+    const registered = globalShortcut.register(next, () => {
+      toggleDashboardWindow();
+    });
+    if (registered) {
+      registeredHotkey = next;
+      return { ok: true };
+    }
+    return { ok: false, error: `Could not register hotkey: ${next}` };
+  } catch {
+    return { ok: false, error: 'Could not register hotkey.' };
+  }
+}
+
+function updateDeadlockWatcher() {
+  if (deadlockWatchTimer) {
+    clearInterval(deadlockWatchTimer);
+    deadlockWatchTimer = null;
+  }
+  if (process.platform !== 'win32') {
+    wasDeadlockRunning = false;
+    deadlockRunning = false;
+    return;
+  }
+  const pollDeadlock = async () => {
+    if (isQuitting) return;
+    const isRunning = await checkDeadlockRunning();
+    const stateChanged = isRunning !== deadlockRunning;
+    deadlockRunning = isRunning;
+    if (stateChanged) {
+      restartPollTimer();
+      broadcastState();
+    }
+    if (appState?.settings?.startWithDeadlock && isRunning && !wasDeadlockRunning) {
+      showDashboardWindow();
+      if (appState?.settings?.accountId) {
+        checkForNewMatches();
+      }
+    }
+    wasDeadlockRunning = isRunning;
+  };
+  pollDeadlock();
+  deadlockWatchTimer = setInterval(pollDeadlock, 5000);
+}
+
+function isNewerVersion(latestTag, currentVersion) {
+  const clean = (v) =>
+    String(v || '')
+      .replace(/^v/i, '')
+      .split('.')
+      .map((n) => parseInt(n, 10) || 0);
+  const a = clean(latestTag);
+  const b = clean(currentVersion);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const av = a[i] || 0;
+    const bv = b[i] || 0;
+    if (av > bv) return true;
+    if (av < bv) return false;
+  }
+  return false;
+}
+
+async function checkForAppUpdates() {
+  try {
+    const res = await fetch('https://api.github.com/repos/Idostuffman/Deadunlocking/releases/latest', {
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'Deadlock-Achievements'
+      },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.tag_name && isNewerVersion(data.tag_name, app.getVersion())) {
+      updateInfo = {
+        version: data.tag_name,
+        url: data.html_url || 'https://github.com/Idostuffman/Deadunlocking/releases/latest'
+      };
+      broadcastState();
+    }
+  } catch {
+  }
 }
 
 function broadcastState() {
@@ -289,9 +453,14 @@ function sendToastToOverlay(achievement) {
   positionOverlayWindow();
   overlayWindow.showInactive();
   overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  const soundPath = String(appState.settings.customSoundPath || '').trim();
+  const customSoundUrl = soundPath && fs.existsSync(soundPath) ? pathToFileURL(soundPath).href : '';
   overlayWindow.webContents.send('overlay:showToast', {
     achievement,
-    soundEnabled: Boolean(appState.settings.soundEnabled)
+    soundEnabled: Boolean(appState.settings.soundEnabled),
+    soundVolume: typeof appState.settings.soundVolume === 'number' ? appState.settings.soundVolume : 0.8,
+    toastDurationMs: Number(appState.settings.toastDurationMs || 4200),
+    customSoundUrl
   });
 }
 
@@ -304,6 +473,8 @@ function dispatchUnlockToasts(newlyUnlocked) {
 
 const METADATA_RULE_TYPES = new Set([
   'ability_hit_all_enemies',
+  'ability_damage_single_match',
+  'ability_heal_single_match',
   'kill_hero',
   'killed_by_hero',
   'mutual_kill_hero',
@@ -319,13 +490,19 @@ const METADATA_RULE_TYPES = new Set([
   'repeat_death_by_same_enemy',
   'no_items_bought',
   'kill_hero_single_match',
-  'kill_all_heroes_single_match'
+  'kill_all_heroes_single_match',
+  'comeback_kills',
+  'revenge_after_death',
+  'revenge_ally_kills',
+  'kill_streak_single_match',
+  'street_brawl_wins'
 ]);
 
 const REPLAY_RULE_TYPES = new Set([
   'replay_ability_kill',
   'replay_kill_after_ability',
-  'replay_ability_multi_hit'
+  'replay_ability_multi_hit',
+  'replay_ability_multi_kill'
 ]);
 
 function recomputeProgress(matches = cachedMatches) {
@@ -345,7 +522,7 @@ function recomputeProgress(matches = cachedMatches) {
 
 function getMetadataNeededMatches(matches, { limit = 20 } = {}) {
   const metadataRules = achievementsList
-    .filter((a) => METADATA_RULE_TYPES.has(a.rule?.type) && !appState.unlocks[a.id])
+    .filter((a) => (METADATA_RULE_TYPES.has(a.rule?.type) || Boolean(a.rule?.requireAbilityHitClassName)) && !appState.unlocks[a.id])
     .map((a) => a.rule);
 
   if (metadataRules.length === 0) return [];
@@ -362,8 +539,10 @@ function getMetadataNeededMatches(matches, { limit = 20 } = {}) {
 }
 
 async function fetchMetadataBatched(neededMatches, batchSize = 5) {
-  for (let i = 0; i < neededMatches.length; i += batchSize) {
+  const total = neededMatches.length;
+  for (let i = 0; i < total; i += batchSize) {
     if (isQuitting) break;
+    setScanStatus(`SCANNING METADATA ${Math.min(i + batchSize, total)}/${total}...`);
     const batch = neededMatches.slice(i, i + batchSize);
     await Promise.all(
       batch.map(async (match) => {
@@ -376,7 +555,7 @@ async function fetchMetadataBatched(neededMatches, batchSize = 5) {
         }
       })
     );
-    if (i + batchSize < neededMatches.length) {
+    if (i + batchSize < total) {
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
   }
@@ -414,8 +593,10 @@ async function runReplayQueriesInBackground(matches, { suppressToasts = false } 
 
   replayQueueRunning = true;
   try {
-    for (const { match, abilityIds } of replayNeeded) {
+    for (let idx = 0; idx < replayNeeded.length; idx++) {
       if (isQuitting) break;
+      const { match, abilityIds } = replayNeeded[idx];
+      setScanStatus(`SCANNING REPLAY ${idx + 1}/${replayNeeded.length}...`);
       replayQueriedMatches.add(match.match_id);
       const events = await fetchReplayEvents(match.match_id, match.hero_id, abilityIds);
       if (events) {
@@ -435,6 +616,9 @@ async function runReplayQueriesInBackground(matches, { suppressToasts = false } 
   } catch {
   } finally {
     replayQueueRunning = false;
+    if (!isChecking) {
+      setScanStatus('');
+    }
   }
 }
 
@@ -444,7 +628,7 @@ async function checkForNewMatches() {
   }
 
   isChecking = true;
-  broadcastState();
+  setScanStatus('CHECKING MATCH HISTORY...');
 
   try {
     const isBackfill = Boolean(appState.settings.includeOldMatches && !appState.historicalBackfillComplete);
@@ -487,7 +671,7 @@ async function checkForNewMatches() {
   } catch {
   } finally {
     isChecking = false;
-    broadcastState();
+    setScanStatus(replayQueueRunning ? scanStatus : '');
   }
 }
 
@@ -496,7 +680,8 @@ function restartPollTimer() {
     clearInterval(pollTimer);
     pollTimer = null;
   }
-  const sec = Math.max(30, Number(appState.settings.pollIntervalSec || 60));
+  const baseSec = Math.max(30, Number(appState.settings.pollIntervalSec || 60));
+  const sec = deadlockRunning ? Math.min(30, baseSec) : baseSec;
   if (appState.settings.accountId) {
     pollTimer = setInterval(() => {
       checkForNewMatches();
@@ -532,7 +717,10 @@ function registerIpcHandlers() {
     appState.settings = {
       ...appState.settings,
       ...incoming,
-      accountId: nextAccountId
+      accountId: nextAccountId,
+      pinnedIds: Array.isArray(incoming.pinnedIds)
+        ? Array.from(new Set(incoming.pinnedIds.map(String)))
+        : appState.settings.pinnedIds
     };
 
     const nextIncludeOld = Boolean(appState.settings.includeOldMatches);
@@ -556,6 +744,17 @@ function registerIpcHandlers() {
       positionOverlayWindow();
     }
 
+    if (typeof incoming.startWithDeadlock === 'boolean') {
+      applyAutostartSettings(appState.settings);
+    }
+
+    if (typeof incoming.toggleHotkey === 'string') {
+      const hotkeyRes = applyGlobalHotkey(appState.settings.toggleHotkey);
+      if (!hotkeyRes.ok) {
+        return { ok: false, error: hotkeyRes.error, state: buildPublicState() };
+      }
+    }
+
     restartPollTimer();
     broadcastState();
 
@@ -574,9 +773,95 @@ function registerIpcHandlers() {
       return { ok: false, error: err.message || 'Steam search failed.', profiles: [] };
     }
   });
+
+  ipcMain.handle('app:resetProgress', () => {
+    appState.unlocks = {};
+    appState.lastSyncedAt = null;
+    appState.matchCount = 0;
+    appState.trackingStartedAt = nowEpochSeconds();
+    appState.historicalBackfillComplete = true;
+    clearRuntimeCache();
+    recomputeProgress([]);
+    saveState(getStateFilePath(), appState);
+    broadcastState();
+    return { ok: true };
+  });
+
+  ipcMain.handle('app:exportProgress', async () => {
+    const result = await dialog.showSaveDialog(dashboardWindow, {
+      title: 'Export Achievement Backup',
+      defaultPath: 'deadlock-achievements-backup.json',
+      filters: [{ name: 'JSON Files', extensions: ['json'] }]
+    });
+    if (result.canceled || !result.filePath) {
+      return { ok: false, canceled: true };
+    }
+    const payload = JSON.stringify(
+      {
+        version: app.getVersion(),
+        exportedAt: new Date().toISOString(),
+        trackingStartedAt: appState.trackingStartedAt,
+        unlocks: appState.unlocks
+      },
+      null,
+      2
+    );
+    fs.writeFileSync(result.filePath, payload, 'utf8');
+    return { ok: true, filePath: result.filePath };
+  });
+
+  ipcMain.handle('app:importProgress', async () => {
+    const result = await dialog.showOpenDialog(dashboardWindow, {
+      title: 'Import Achievement Backup',
+      properties: ['openFile'],
+      filters: [{ name: 'JSON Files', extensions: ['json'] }]
+    });
+    if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+      return { ok: false, canceled: true };
+    }
+    try {
+      const raw = fs.readFileSync(result.filePaths[0], 'utf8');
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.unlocks !== 'object' || Array.isArray(parsed.unlocks)) {
+        return { ok: false, error: 'Invalid backup file format.' };
+      }
+      appState.unlocks = { ...appState.unlocks, ...parsed.unlocks };
+      recomputeProgress(cachedMatches);
+      saveState(getStateFilePath(), appState);
+      broadcastState();
+      return { ok: true, count: Object.keys(parsed.unlocks).length };
+    } catch {
+      return { ok: false, error: 'Could not read backup file.' };
+    }
+  });
+
+  ipcMain.handle('app:pickSoundFile', async () => {
+    const result = await dialog.showOpenDialog(dashboardWindow, {
+      title: 'Select Unlock Sound',
+      properties: ['openFile'],
+      filters: [{ name: 'Audio Files', extensions: ['wav', 'mp3', 'ogg'] }]
+    });
+    if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
+      return { ok: false, canceled: true };
+    }
+    const filePath = result.filePaths[0];
+    appState.settings.customSoundPath = filePath;
+    saveState(getStateFilePath(), appState);
+    broadcastState();
+    return { ok: true, filePath };
+  });
+
+  ipcMain.handle('app:openExternal', (_event, url) => {
+    if (typeof url === 'string' && url.startsWith('https://github.com/Idostuffman/Deadunlocking')) {
+      shell.openExternal(url);
+      return { ok: true };
+    }
+    return { ok: false };
+  });
 }
 
 app.whenReady().then(async () => {
+  if (!gotSingleInstanceLock) return;
   appState = loadState(getStateFilePath());
   const cache = loadCache(getCacheFilePath());
   cachedMatches = cache.matches;
@@ -589,10 +874,16 @@ app.whenReady().then(async () => {
   recomputeProgress(cachedMatches);
 
   registerIpcHandlers();
+  applyAutostartSettings(appState.settings);
+  applyGlobalHotkey(appState.settings.toggleHotkey);
   createOverlayWindow();
-  createDashboardWindow();
+  if (!launchedInWatchMode) {
+    createDashboardWindow();
+  }
   createTray();
   restartPollTimer();
+  updateDeadlockWatcher();
+  checkForAppUpdates();
 
   if (appState.settings.accountId) {
     checkForNewMatches();
@@ -605,6 +896,11 @@ app.on('before-quit', () => {
     clearInterval(pollTimer);
     pollTimer = null;
   }
+  if (deadlockWatchTimer) {
+    clearInterval(deadlockWatchTimer);
+    deadlockWatchTimer = null;
+  }
+  globalShortcut.unregisterAll();
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     overlayWindow.close();
     overlayWindow = null;

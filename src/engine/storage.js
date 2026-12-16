@@ -7,7 +7,13 @@ const DEFAULT_SETTINGS = {
   pollIntervalSec: 60,
   overlayCorner: 'bottom-right',
   soundEnabled: true,
-  includeOldMatches: false
+  includeOldMatches: false,
+  startWithDeadlock: false,
+  pinnedIds: [],
+  toggleHotkey: 'CommandOrControl+Shift+A',
+  soundVolume: 0.8,
+  toastDurationMs: 4200,
+  customSoundPath: ''
 };
 
 function nowEpochSeconds() {
@@ -42,7 +48,11 @@ function loadState(filePath) {
     const raw = fs.readFileSync(filePath, 'utf8');
     const parsed = JSON.parse(raw);
     return {
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...(parsed.settings || {}),
+        pinnedIds: Array.isArray(parsed.settings?.pinnedIds) ? parsed.settings.pinnedIds : []
+      },
       unlocks: parsed.unlocks && typeof parsed.unlocks === 'object' ? parsed.unlocks : {},
       trackingStartedAt:
         typeof parsed.trackingStartedAt === 'number' && parsed.trackingStartedAt >= 0
@@ -65,7 +75,11 @@ function saveState(filePath, state) {
   fs.mkdirSync(dir, { recursive: true });
   const payload = JSON.stringify(
     {
-      settings: { ...DEFAULT_SETTINGS, ...(state.settings || {}) },
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...(state.settings || {}),
+        pinnedIds: Array.isArray(state.settings?.pinnedIds) ? state.settings.pinnedIds : []
+      },
       unlocks: state.unlocks || {},
       trackingStartedAt:
         typeof state.trackingStartedAt === 'number' && state.trackingStartedAt >= 0

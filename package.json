@@ -1,6 +1,7 @@
 {
   "name": "deadlock-achievements",
   "version": "1.0.0",
+  "author": "Idostuffman",
   "description": "Deadlock Achievements Companion App and Click-Through Overlay",
   "main": "src/main.js",
   "scripts": {
