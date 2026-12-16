@@ -68,7 +68,14 @@ test('cumulative kills across multiple Mina matches unlock mina_25_kills', () =>
 
 test('re-evaluating the same matches is idempotent and does not re-emit newlyUnlocked', () => {
   const matches = [
-    { match_id: 20, hero_id: 63, player_kills: 4, player_assists: 3, player_match_outcome: 1, start_time: 500 }
+    {
+      match_id: 20,
+      hero_id: 63,
+      player_kills: 4,
+      player_assists: 3,
+      player_match_outcome: 1,
+      start_time: 500
+    }
   ];
 
   const first = evaluateAchievements({ achievements, heroesByName, matches });
@@ -87,7 +94,14 @@ test('re-evaluating the same matches is idempotent and does not re-emit newlyUnl
 test('matches before minStartTime are ignored and cannot unlock achievements', () => {
   const cutoff = 1000;
   const oldMatches = [
-    { match_id: 30, hero_id: 63, player_kills: 30, player_assists: 10, player_match_outcome: 1, start_time: 999 }
+    {
+      match_id: 30,
+      hero_id: 63,
+      player_kills: 30,
+      player_assists: 10,
+      player_match_outcome: 1,
+      start_time: 999
+    }
   ];
 
   const oldOnly = evaluateAchievements({
@@ -107,7 +121,14 @@ test('matches before minStartTime are ignored and cannot unlock achievements', (
     heroesByName,
     matches: [
       ...oldMatches,
-      { match_id: 31, hero_id: 63, player_kills: 4, player_assists: 2, player_match_outcome: 1, start_time: 1000 }
+      {
+        match_id: 31,
+        hero_id: 63,
+        player_kills: 4,
+        player_assists: 2,
+        player_match_outcome: 1,
+        start_time: 1000
+      }
     ],
     minStartTime: cutoff
   });
@@ -122,7 +143,16 @@ test('mina_blood_money, mina_acquired_taste, and mina_born_to_rule evaluate accu
   const partial = evaluateAchievements({
     achievements,
     heroesByName,
-    matches: [{ match_id: 40, hero_id: 63, player_kills: 3, player_assists: 4, player_match_outcome: 1, start_time: 100 }]
+    matches: [
+      {
+        match_id: 40,
+        hero_id: 63,
+        player_kills: 3,
+        player_assists: 4,
+        player_match_outcome: 1,
+        start_time: 100
+      }
+    ]
   });
   assert.equal(partial.progressMap.mina_blood_money.unlocked, false);
   assert.equal(partial.progressMap.mina_blood_money.current, 3);
@@ -134,7 +164,16 @@ test('mina_blood_money, mina_acquired_taste, and mina_born_to_rule evaluate accu
   const passBoth = evaluateAchievements({
     achievements,
     heroesByName,
-    matches: [{ match_id: 41, hero_id: 63, player_kills: 5, player_assists: 5, player_match_outcome: 1, start_time: 200 }]
+    matches: [
+      {
+        match_id: 41,
+        hero_id: 63,
+        player_kills: 5,
+        player_assists: 5,
+        player_match_outcome: 1,
+        start_time: 200
+      }
+    ]
   });
   assert.equal(passBoth.progressMap.mina_blood_money.unlocked, true);
   assert.equal(passBoth.progressMap.mina_acquired_taste.unlocked, true);
@@ -176,7 +215,9 @@ test('mina_love_hurts and haze_bullet_hell evaluate assists and ability_hit_all_
   const fiveHit = evaluateAchievements({
     achievements,
     heroesByName,
-    matches: [{ match_id: 50, account_id: 1, hero_id: 13, player_kills: 1, player_assists: 1, start_time: 100 }],
+    matches: [
+      { match_id: 50, account_id: 1, hero_id: 13, player_kills: 1, player_assists: 1, start_time: 100 }
+    ],
     metadataByMatchId: { 50: buildMetadata(5) }
   });
   assert.equal(fiveHit.progressMap.haze_bullet_hell.unlocked, false);
@@ -225,7 +266,9 @@ test('mina_bite_me unlocks at 4000 player_damage in one match', () => {
     heroesByName,
     matches: [{ match_id: 70, account_id: 1, hero_id: 63, start_time: 100 }],
     metadataByMatchId: {
-      70: { players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 63, stats: [{ player_damage: 3500 }] }] }
+      70: {
+        players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 63, stats: [{ player_damage: 3500 }] }]
+      }
     }
   });
   assert.equal(below.progressMap.mina_bite_me.unlocked, false);
@@ -236,7 +279,9 @@ test('mina_bite_me unlocks at 4000 player_damage in one match', () => {
     heroesByName,
     matches: [{ match_id: 72, account_id: 1, hero_id: 63, start_time: 300 }],
     metadataByMatchId: {
-      72: { players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 63, stats: [{ player_damage: 4200 }] }] }
+      72: {
+        players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 63, stats: [{ player_damage: 4200 }] }]
+      }
     }
   });
   assert.equal(valid.progressMap.mina_bite_me.unlocked, true);
@@ -258,7 +303,12 @@ test('mina_nox_nostra_4 unlocks at 1500 Nox Nostra damage in one match', () => {
           damage_dealers: [
             {
               dealer_player_slot: 0,
-              damage_sources: [{ source_details_index: 0, damage_to_players: [{ target_player_slot: 6, damage: [400, 1200] }] }]
+              damage_sources: [
+                {
+                  source_details_index: 0,
+                  damage_to_players: [{ target_player_slot: 6, damage: [400, 1200] }]
+                }
+              ]
             }
           ]
         }
@@ -307,7 +357,16 @@ test('mina_royal_treatment and mina_trust_fund_baby evaluate Rake win+assists an
   const lossRake = evaluateAchievements({
     achievements,
     heroesByName,
-    matches: [{ match_id: 90, hero_id: 63, player_assists: 6, player_match_outcome: 2, net_worth: 40000, start_time: 100 }],
+    matches: [
+      {
+        match_id: 90,
+        hero_id: 63,
+        player_assists: 6,
+        player_match_outcome: 2,
+        net_worth: 40000,
+        start_time: 100
+      }
+    ],
     replayEventsByMatchId: {
       90: [{ event_type: 'kill', tick: 1200, victim_ent: 5, ability_id: 193508101, damage: 0 }]
     }
@@ -318,7 +377,16 @@ test('mina_royal_treatment and mina_trust_fund_baby evaluate Rake win+assists an
   const winLowAssists = evaluateAchievements({
     achievements,
     heroesByName,
-    matches: [{ match_id: 91, hero_id: 63, player_assists: 3, player_match_outcome: 1, net_worth: 65000, start_time: 200 }],
+    matches: [
+      {
+        match_id: 91,
+        hero_id: 63,
+        player_assists: 3,
+        player_match_outcome: 1,
+        net_worth: 65000,
+        start_time: 200
+      }
+    ],
     replayEventsByMatchId: {
       91: [{ event_type: 'kill', tick: 1200, victim_ent: 5, ability_id: 193508101, damage: 0 }]
     }
@@ -329,8 +397,22 @@ test('mina_royal_treatment and mina_trust_fund_baby evaluate Rake win+assists an
     achievements,
     heroesByName,
     matches: [
-      { match_id: 90, hero_id: 63, player_assists: 6, player_match_outcome: 2, net_worth: 40000, start_time: 100 },
-      { match_id: 92, hero_id: 63, player_assists: 5, player_match_outcome: 1, net_worth: 65000, start_time: 300 }
+      {
+        match_id: 90,
+        hero_id: 63,
+        player_assists: 6,
+        player_match_outcome: 2,
+        net_worth: 40000,
+        start_time: 100
+      },
+      {
+        match_id: 92,
+        hero_id: 63,
+        player_assists: 5,
+        player_match_outcome: 1,
+        net_worth: 65000,
+        start_time: 300
+      }
     ],
     replayEventsByMatchId: {
       92: [{ event_type: 'kill', tick: 1200, victim_ent: 5, ability_id: 193508101, damage: 0 }]
@@ -438,8 +520,12 @@ test('non-Mina/Graves/Ivy metadata achievements evaluate accurately', () => {
       { match_id: 202, account_id: 1, hero_id: 87, start_time: 200 }
     ],
     metadataByMatchId: {
-      201: { players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 87, stats: [{ player_healing: 6000 }] }] },
-      202: { players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 87, stats: [{ player_healing: 4500 }] }] }
+      201: {
+        players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 87, stats: [{ player_healing: 6000 }] }]
+      },
+      202: {
+        players: [{ account_id: 1, player_slot: 0, team: 0, hero_id: 87, stats: [{ player_healing: 4500 }] }]
+      }
     }
   });
   assert.equal(harrowRes.progressMap.harrow_doctors_orders.unlocked, true);
@@ -472,19 +558,47 @@ test('non-Mina/Graves/Ivy metadata achievements evaluate accurately', () => {
       204: {
         players: [
           { account_id: 1, player_slot: 0, team: 0, hero_id: 10 },
-          { account_id: 2, player_slot: 6, team: 1, hero_id: 6, death_details: [{ killer_player_slot: 0, game_time_s: 300 }, { killer_player_slot: 0, game_time_s: 355 }] }
+          {
+            account_id: 2,
+            player_slot: 6,
+            team: 1,
+            hero_id: 6,
+            death_details: [
+              { killer_player_slot: 0, game_time_s: 300 },
+              { killer_player_slot: 0, game_time_s: 355 }
+            ]
+          }
         ]
       },
       205: {
         players: [
           { account_id: 1, player_slot: 0, team: 0, hero_id: 2 },
-          { account_id: 2, player_slot: 6, team: 1, hero_id: 6, death_details: [{ killer_player_slot: 0, game_time_s: 400 }, { killer_player_slot: 0, game_time_s: 445 }] }
+          {
+            account_id: 2,
+            player_slot: 6,
+            team: 1,
+            hero_id: 6,
+            death_details: [
+              { killer_player_slot: 0, game_time_s: 400 },
+              { killer_player_slot: 0, game_time_s: 445 }
+            ]
+          }
         ]
       },
       206: {
         players: [
           { account_id: 1, player_slot: 0, team: 0, hero_id: 27 },
-          { account_id: 2, player_slot: 6, team: 1, hero_id: 6, death_details: [{ killer_player_slot: 0, game_time_s: 100 }, { killer_player_slot: 0, game_time_s: 500 }, { killer_player_slot: 0, game_time_s: 900 }] }
+          {
+            account_id: 2,
+            player_slot: 6,
+            team: 1,
+            hero_id: 6,
+            death_details: [
+              { killer_player_slot: 0, game_time_s: 100 },
+              { killer_player_slot: 0, game_time_s: 500 },
+              { killer_player_slot: 0, game_time_s: 900 }
+            ]
+          }
         ]
       }
     }
@@ -508,7 +622,9 @@ test('non-Mina/Graves/Ivy metadata achievements evaluate accurately', () => {
           damage_dealers: [
             {
               dealer_player_slot: 0,
-              damage_sources: [{ source_details_index: 0, damage_to_players: [{ target_player_slot: 6, damage: [1600] }] }]
+              damage_sources: [
+                { source_details_index: 0, damage_to_players: [{ target_player_slot: 6, damage: [1600] }] }
+              ]
             }
           ]
         }
@@ -628,7 +744,10 @@ test('new general, Graves, Ivy, and secret rules evaluate accurately', () => {
             player_slot: 6,
             team: 1,
             hero_id: 50,
-            death_details: Array.from({ length: 5 }, (_, i) => ({ killer_player_slot: 0, game_time_s: 100 + i * 60 }))
+            death_details: Array.from({ length: 5 }, (_, i) => ({
+              killer_player_slot: 0,
+              game_time_s: 100 + i * 60
+            }))
           }
         ]
       }
@@ -648,8 +767,6 @@ test('storage preserves trackingStartedAt: 0 when includeOldMatches is enabled',
       startWithDeadlock: true,
       pinnedIds: ['mina_pocket_5ka', 'gen_streetwise'],
       toggleHotkey: 'F9',
-      soundVolume: 0.5,
-      toastDurationMs: 6000,
       customSoundPath: 'C:/sounds/unlock.wav'
     },
     unlocks: {},
@@ -664,8 +781,6 @@ test('storage preserves trackingStartedAt: 0 when includeOldMatches is enabled',
   assert.equal(loaded.settings.startWithDeadlock, true);
   assert.deepEqual(loaded.settings.pinnedIds, ['mina_pocket_5ka', 'gen_streetwise']);
   assert.equal(loaded.settings.toggleHotkey, 'F9');
-  assert.equal(loaded.settings.soundVolume, 0.5);
-  assert.equal(loaded.settings.toastDurationMs, 6000);
   assert.equal(loaded.settings.customSoundPath, 'C:/sounds/unlock.wav');
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -718,11 +833,7 @@ test('gen_comeback_kid and celeste_grand_finale evaluate accurately', () => {
             player_slot: 0,
             team: 0,
             hero_id: 6,
-            death_details: [
-              { game_time_s: 100 },
-              { game_time_s: 150 },
-              { game_time_s: 200 }
-            ]
+            death_details: [{ game_time_s: 100 }, { game_time_s: 150 }, { game_time_s: 200 }]
           },
           { account_id: 2, player_slot: 6, team: 1, hero_id: 1, death_details: [{ game_time_s: 300 }] }
         ]
@@ -746,7 +857,9 @@ test('gen_comeback_kid and celeste_grand_finale evaluate accurately', () => {
           damage_dealers: [
             {
               dealer_player_slot: 0,
-              damage_sources: [{ source_details_index: 0, damage_to_players: [{ target_player_slot: 6, damage: [1550] }] }]
+              damage_sources: [
+                { source_details_index: 0, damage_to_players: [{ target_player_slot: 6, damage: [1550] }] }
+              ]
             }
           ]
         }
@@ -758,8 +871,14 @@ test('gen_comeback_kid and celeste_grand_finale evaluate accurately', () => {
 
 test('new ability_heal_single_match, minTargets, kill_streak_single_match, street_brawl_wins, and catalogue integrity', () => {
   assert.equal(achievements.length, 329);
-  assert.equal(achievements.some((a) => a.id === 'holliday_family_name'), false);
-  assert.equal(achievements.some((a) => a.rule?.type === 'replay_only'), false);
+  assert.equal(
+    achievements.some((a) => a.id === 'holliday_family_name'),
+    false
+  );
+  assert.equal(
+    achievements.some((a) => a.rule?.type === 'replay_only'),
+    false
+  );
 
   const healRes = evaluateAchievements({
     achievements,
@@ -779,7 +898,9 @@ test('new ability_heal_single_match, minTargets, kill_streak_single_match, stree
           damage_dealers: [
             {
               dealer_player_slot: 0,
-              damage_sources: [{ source_details_index: 0, damage_to_players: [{ target_player_slot: 0, damage: [620] }] }]
+              damage_sources: [
+                { source_details_index: 0, damage_to_players: [{ target_player_slot: 0, damage: [620] }] }
+              ]
             }
           ]
         }
@@ -794,7 +915,9 @@ test('new ability_heal_single_match, minTargets, kill_streak_single_match, stree
           damage_dealers: [
             {
               dealer_player_slot: 0,
-              damage_sources: [{ source_details_index: 0, damage_to_players: [{ target_player_slot: 1, damage: [1100] }] }]
+              damage_sources: [
+                { source_details_index: 0, damage_to_players: [{ target_player_slot: 1, damage: [1100] }] }
+              ]
             }
           ]
         }
@@ -917,4 +1040,63 @@ test('new ability_heal_single_match, minTargets, kill_streak_single_match, stree
     }
   });
   assert.equal(yamatoRes.progressMap.yamato_unbreakable_resolve.unlocked, true);
+});
+
+test('all assets, rule types, hero names, and metadata stats pass repo guardrails', () => {
+  const rootDir = path.join(__dirname, '..');
+  assert.equal(fs.existsSync(path.join(rootDir, 'assets', 'icons', 'app_icon.png')), true);
+  assert.equal(fs.existsSync(path.join(rootDir, 'assets', 'sounds', 'default_chime.mp3')), true);
+
+  const evalSrc = fs.readFileSync(path.join(rootDir, 'src', 'engine', 'evaluator.js'), 'utf8');
+  const mainSrc = fs.readFileSync(path.join(rootDir, 'src', 'main.js'), 'utf8');
+
+  const handledTypes = new Set(
+    (evalSrc.match(/rule\.type === '([^']+)'/g) || []).map((m) => m.match(/'([^']+)'/)[1])
+  );
+  const metaMatch = mainSrc.match(/const METADATA_RULE_TYPES = new Set\(\[([\s\S]*?)\]\);/);
+  const metaTypes = new Set((metaMatch[1].match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1)));
+  const replayMatch = mainSrc.match(/const REPLAY_RULE_TYPES = new Set\(\[([\s\S]*?)\]\);/);
+  const replayTypes = new Set((replayMatch[1].match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1)));
+  const trimMatch = mainSrc.match(/stats:\s*\(p\.stats \|\| \[\]\)\.map\(\(s\) => \(\{([\s\S]*?)\}\)\)/);
+  const trimmedStats = new Set((trimMatch[1].match(/([a-z_]+):/g) || []).map((s) => s.slice(0, -1)));
+  const nonMetaTypes = new Set([
+    'single_match',
+    'cumulative',
+    'win_streak',
+    'more_assists_than_kills',
+    'replay_only'
+  ]);
+
+  for (const ach of achievements) {
+    const rule = ach.rule || {};
+    assert.ok(handledTypes.has(rule.type), `Unhandled rule type ${rule.type} on ${ach.id}`);
+    assert.ok(
+      metaTypes.has(rule.type) || replayTypes.has(rule.type) || nonMetaTypes.has(rule.type),
+      `Rule type ${rule.type} not registered in main.js`
+    );
+
+    for (const field of ['heroNames', 'targetHeroNames', 'killerHeroNames', 'allyHeroNames']) {
+      if (Array.isArray(rule[field])) {
+        for (const name of rule[field]) {
+          assert.ok(heroesByName[name.toLowerCase()], `Unknown hero ${name} on ${ach.id}`);
+        }
+      }
+    }
+
+    if (ach.heroIcon) {
+      const slug = ach.heroIcon
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '');
+      assert.equal(
+        fs.existsSync(path.join(rootDir, 'assets', 'heroes', `${slug}.png`)),
+        true,
+        `Missing icon assets/heroes/${slug}.png`
+      );
+    }
+
+    if (['single_match_meta_stat', 'cumulative_meta_stat', 'most_team_stat'].includes(rule.type)) {
+      assert.ok(trimmedStats.has(rule.stat), `Stat ${rule.stat} missing in trimMatchMetadata`);
+    }
+  }
 });

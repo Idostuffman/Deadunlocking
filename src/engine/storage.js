@@ -6,13 +6,10 @@ const DEFAULT_SETTINGS = {
   playerName: '',
   pollIntervalSec: 60,
   overlayCorner: 'bottom-right',
-  soundEnabled: true,
   includeOldMatches: false,
   startWithDeadlock: false,
   pinnedIds: [],
   toggleHotkey: 'CommandOrControl+Shift+A',
-  soundVolume: 0.8,
-  toastDurationMs: 4200,
   customSoundPath: ''
 };
 
@@ -59,9 +56,7 @@ function loadState(filePath) {
           ? parsed.trackingStartedAt
           : nowEpochSeconds(),
       historicalBackfillComplete:
-        typeof parsed.historicalBackfillComplete === 'boolean'
-          ? parsed.historicalBackfillComplete
-          : true,
+        typeof parsed.historicalBackfillComplete === 'boolean' ? parsed.historicalBackfillComplete : true,
       lastSyncedAt: parsed.lastSyncedAt || null,
       matchCount: Number(parsed.matchCount || 0)
     };
@@ -86,9 +81,7 @@ function saveState(filePath, state) {
           ? state.trackingStartedAt
           : nowEpochSeconds(),
       historicalBackfillComplete:
-        typeof state.historicalBackfillComplete === 'boolean'
-          ? state.historicalBackfillComplete
-          : true,
+        typeof state.historicalBackfillComplete === 'boolean' ? state.historicalBackfillComplete : true,
       lastSyncedAt: state.lastSyncedAt || null,
       matchCount: Number(state.matchCount || 0)
     },
@@ -117,9 +110,7 @@ function loadCache(filePath) {
         parsed.replayEventsByMatchId && typeof parsed.replayEventsByMatchId === 'object'
           ? parsed.replayEventsByMatchId
           : {},
-      replayQueriedMatches: Array.isArray(parsed.replayQueriedMatches)
-        ? parsed.replayQueriedMatches
-        : []
+      replayQueriedMatches: Array.isArray(parsed.replayQueriedMatches) ? parsed.replayQueriedMatches : []
     };
   } catch {
     return createDefaultCache();

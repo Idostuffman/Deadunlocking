@@ -1,90 +1,10 @@
 const api = window.deadlockAchievements;
-
-let sfxCtx = null;
-let lastTypeTickMs = 0;
-
-function getSfxContext() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return null;
-    if (!sfxCtx || sfxCtx.state === 'closed') {
-      sfxCtx = new AudioCtx();
-    }
-    if (sfxCtx.state === 'suspended') {
-      sfxCtx.resume().catch(() => {});
-    }
-    return sfxCtx;
-  } catch {
-    return null;
-  }
-}
-
-function getSfxVolume() {
-  if (currentState?.settings && currentState.settings.soundEnabled === false) return 0;
-  const vol = typeof currentState?.settings?.soundVolume === 'number' ? currentState.settings.soundVolume : 0.8;
-  return Math.max(0, Math.min(1, vol));
-}
-
-function playMechanicalClick(pitch = 1900, duration = 0.022, level = 0.25) {
-  const vol = getSfxVolume();
-  if (vol <= 0) return;
-  const ctx = getSfxContext();
-  if (!ctx) return;
-
-  try {
-    const now = ctx.currentTime;
-    const sampleCount = Math.max(64, Math.floor(ctx.sampleRate * duration));
-    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < sampleCount; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp((-i / sampleCount) * 6);
-    }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(pitch, now);
-    filter.Q.setValueAtTime(2.2, now);
-
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(Math.max(0.001, level * vol), now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start(now);
-
-    const thump = ctx.createOscillator();
-    const thumpGain = ctx.createGain();
-    thump.type = 'triangle';
-    thump.frequency.setValueAtTime(135, now);
-    thump.frequency.exponentialRampToValueAtTime(55, now + 0.018);
-    thumpGain.gain.setValueAtTime(Math.max(0.001, level * 0.45 * vol), now);
-    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
-    thump.connect(thumpGain);
-    thumpGain.connect(ctx.destination);
-    thump.start(now);
-    thump.stop(now + 0.022);
-  } catch {
-  }
-}
-
-function playRelayClunk() {
-  playMechanicalClick(1450, 0.028, 0.3);
-  setTimeout(() => playMechanicalClick(2200, 0.016, 0.16), 24);
-}
-
-function playTypeTick() {
-  const nowMs = performance.now();
-  if (nowMs - lastTypeTickMs < 45) return;
-  lastTypeTickMs = nowMs;
-  playMechanicalClick(2400, 0.012, 0.12);
-}
+const sfx = window.deadlockSfx;
+const splash = window.deadlockSplash;
 
 let currentState = null;
+
+sfx.setVolumeGetter(() => 0.8);
 let currentFilter = 'all';
 let currentCategory = 'all';
 let currentHero = 'all';
@@ -110,11 +30,8 @@ const elements = {
   activePlayerLabel: document.getElementById('activePlayerLabel'),
   deadlockStatusLabel: document.getElementById('deadlockStatusLabel'),
   cornerSelect: document.getElementById('cornerSelect'),
-  soundToggle: document.getElementById('soundToggle'),
   autostartDeadlockToggle: document.getElementById('autostartDeadlockToggle'),
   hotkeySelect: document.getElementById('hotkeySelect'),
-  volumeSelect: document.getElementById('volumeSelect'),
-  durationSelect: document.getElementById('durationSelect'),
   pickSoundBtn: document.getElementById('pickSoundBtn'),
   clearSoundBtn: document.getElementById('clearSoundBtn'),
   soundFileLabel: document.getElementById('soundFileLabel'),
@@ -153,7 +70,7 @@ function showFeedback(message) {
 function updateScreenVisibility(accountId) {
   const showLogin = !accountId || isSwitchingAccount;
   elements.loginScreen.classList.toggle('hidden', !showLogin);
-  elements.cancelLoginBtn.classList.toggle('hidden', !Boolean(accountId && isSwitchingAccount));
+  elements.cancelLoginBtn.classList.toggle('hidden', !(accountId && isSwitchingAccount));
   if (showLogin) {
     elements.steamInput.focus();
   }
@@ -217,9 +134,9 @@ function makeAsciiBar(current, target, width = 12) {
 
 function renderState(state) {
   currentState = state;
-  const { settings, achievements, progressMap, matchCount, scanStatus, updateInfo, deadlockRunning } = state;
+  const { settings, achievements, progressMap, scanStatus, updateInfo, deadlockRunning } = state;
 
-  if (updateInfo && updateInfo.version) {
+  if (updateInfo?.version) {
     elements.updateText.textContent = `UPDATE AVAILABLE: ${updateInfo.version}`;
     elements.updateBanner.classList.remove('hidden');
   } else {
@@ -237,7 +154,7 @@ function renderState(state) {
 
   for (const ach of achievements) {
     const p = progressMap[ach.id];
-    if (p && p.unlocked) {
+    if (p?.unlocked) {
       unlockedTotal += 1;
     }
   }
@@ -267,11 +184,8 @@ function renderState(state) {
   }
 
   elements.cornerSelect.value = settings.overlayCorner || 'bottom-right';
-  elements.soundToggle.checked = Boolean(settings.soundEnabled);
   elements.autostartDeadlockToggle.checked = Boolean(settings.startWithDeadlock);
   elements.hotkeySelect.value = settings.toggleHotkey ?? 'CommandOrControl+Shift+A';
-  elements.volumeSelect.value = String(typeof settings.soundVolume === 'number' ? settings.soundVolume : 0.8);
-  elements.durationSelect.value = String(Number(settings.toastDurationMs || 4200));
   const soundPath = String(settings.customSoundPath || '').trim();
   elements.soundFileLabel.textContent = soundPath ? soundPath.split(/[\\/]/).pop() : 'default';
 
@@ -280,14 +194,12 @@ function renderState(state) {
 }
 
 function populateFilterOptions(achievements) {
-  const categories = Array.from(
-    new Set(achievements.map((a) => a.category || 'General'))
-  ).sort((a, b) => a.localeCompare(b));
+  const categories = Array.from(new Set(achievements.map((a) => a.category || 'General'))).sort((a, b) =>
+    a.localeCompare(b)
+  );
 
   const heroes = Array.from(
-    new Set(
-      achievements.flatMap((a) => (Array.isArray(a.rule?.heroNames) ? a.rule.heroNames : []))
-    )
+    new Set(achievements.flatMap((a) => (Array.isArray(a.rule?.heroNames) ? a.rule.heroNames : [])))
   ).sort((a, b) => a.localeCompare(b));
 
   const prevCat = currentCategory;
@@ -302,7 +214,8 @@ function populateFilterOptions(achievements) {
   elements.categoryFilter.value = currentCategory;
 
   const prevHero = currentHero;
-  elements.heroFilter.innerHTML = '<option value="all">all</option><option value="any-hero">any-hero</option>';
+  elements.heroFilter.innerHTML =
+    '<option value="all">all</option><option value="any-hero">any-hero</option>';
   for (const hero of heroes) {
     const opt = document.createElement('option');
     opt.value = hero;
@@ -340,7 +253,7 @@ function renderHeroOverview() {
     .filter((h) => !query || h.name.toLowerCase().includes(query))
     .sort((a, b) => a.name.localeCompare(b.name));
 
-  elements.showingCount.textContent = `SHOWING ${heroes.length} HEROES`;
+  elements.showingCount.textContent = '';
   elements.achievementGrid.innerHTML = '';
 
   if (heroes.length === 0) {
@@ -530,9 +443,7 @@ function renderAchievementsGrid() {
 
     const head = document.createElement('div');
     head.className = 'ach-head';
-    head.textContent = isHiddenLocked
-      ? '[ ] ??? (Secret)'
-      : `${mark} ${ach.title} (${label})`;
+    head.textContent = isHiddenLocked ? '[ ] ??? (Secret)' : `${mark} ${ach.title} (${label})`;
 
     const isPinned = pinnedSet.has(ach.id);
     const pinBtn = document.createElement('button');
@@ -546,9 +457,7 @@ function renderAchievementsGrid() {
 
     const desc = document.createElement('div');
     desc.className = 'ach-desc';
-    desc.textContent = isHiddenLocked
-      ? 'Hidden achievement — unlock to reveal.'
-      : ach.description;
+    desc.textContent = isHiddenLocked ? 'Hidden achievement — unlock to reveal.' : ach.description;
 
     const meta = document.createElement('div');
     meta.className = 'ach-meta';
@@ -661,10 +570,6 @@ elements.cornerSelect.addEventListener('change', async () => {
   showFeedback(`Overlay moved to ${elements.cornerSelect.value}.`);
 });
 
-elements.soundToggle.addEventListener('change', async () => {
-  await api.saveSettings({ soundEnabled: elements.soundToggle.checked });
-});
-
 elements.autostartDeadlockToggle.addEventListener('change', async () => {
   await api.saveSettings({ startWithDeadlock: elements.autostartDeadlockToggle.checked });
   showFeedback(
@@ -685,14 +590,6 @@ elements.hotkeySelect.addEventListener('change', async () => {
       ? `Global toggle hotkey set to ${elements.hotkeySelect.options[elements.hotkeySelect.selectedIndex].text}.`
       : 'Global toggle hotkey disabled.'
   );
-});
-
-elements.volumeSelect.addEventListener('change', async () => {
-  await api.saveSettings({ soundVolume: Number(elements.volumeSelect.value) });
-});
-
-elements.durationSelect.addEventListener('change', async () => {
-  await api.saveSettings({ toastDurationMs: Number(elements.durationSelect.value) });
 });
 
 elements.pickSoundBtn.addEventListener('click', async () => {
@@ -729,7 +626,10 @@ elements.copySummaryBtn.addEventListener('click', async () => {
   const unlocked = achievements.filter((a) => progressMap[a.id]?.unlocked);
   const pct = achievements.length > 0 ? Math.round((unlocked.length / achievements.length) * 100) : 0;
   const player = settings.playerName || settings.accountId || 'Player';
-  const recent = unlocked.slice(-5).map((a) => `- ${a.title}`).join('\n');
+  const recent = unlocked
+    .slice(-5)
+    .map((a) => `- ${a.title}`)
+    .join('\n');
   const text = `Deadlock Achievements (${player}): ${unlocked.length}/${achievements.length} (${pct}%)${recent ? `\n${recent}` : ''}`;
   try {
     await navigator.clipboard.writeText(text);
@@ -799,181 +699,19 @@ elements.clearFiltersBtn.addEventListener('click', () => {
   renderAchievementsGrid();
 });
 
-function runStartupAnimation() {
-  const splash = document.getElementById('startupSplash');
-  const spinner = document.getElementById('asciiSpinner');
-  const bootLog = document.getElementById('splashBootLog');
-  if (!splash || !spinner) return;
-
-  const DEADLOCK_SPRITE = [
-    '0000000000000000000000000000246666576200000000000000000000000000',
-    '0000000000000000000000022467888888888875310000000000000000000000',
-    '0000000000000000000014788888888888888888886310000000000000000000',
-    '0000000000000000002589888888888899888888888886420000000000000000',
-    '0000000000000000058988888888864344567889888888986200000000000000',
-    '0000000000000003798888887532100000000124689888888850000000000000',
-    '0000000000000068888897520000000000000000014798888897200000000000',
-    '0000000000002798889740000000000000000000000037988889700000000000',
-    '0000000000028888974000000000233003422000000000479888820000000000',
-    '0000000000028887400000003568897005988753100000005788820000000000',
-    '0000000000002840000001478988886005888889552000000057200210000000',
-    '0000000023200000000048988888886004888888788500000000005960000000',
-    '0000000588950000002798888888886003888888888973000000049894000000',
-    '0000004988840000048888888888885003888888888888620000038887000000',
-    '0000028888500000398888888888885002888888888888670000006889300000',
-    '0000068888200000048888888888894001888888888883010000004988700000',
-    '0000288886000030003888888888894000788888888883000310000688810000',
-    '0000788882000493000388888888883000788888888860001841000188852000',
-    '0004988850003888200027888888883000688888898300007896000049898100',
-    '0007888820007888820001698888892000698888862000079889300007889500',
-    '0049889500049888882000058898761000478988700000688888800003988800',
-    '0078888200188888888100004852000000001454100005728888950000788830',
-    '0388886000498888888700000000000000000000000049878888881000498860',
-    '0588883000788888888960000000000000000000000488888888894000188870',
-    '0788870003888888888895000000000000000000002988888888887000068882',
-    '2888940005888888888851000000025676520000000388888888888200049884',
-    '3888820008888888888300000000588788985000000017988888889400028885',
-    '3888810028688888961000000007988998889600000000598888888600028886',
-    '6888810046078888500000000069887446888940000000038988888700028887',
-    '8888700059789983000000000388861000588881000000002479988810018888',
-    '8988600046544300000000000588700000028894000000000024556620007888',
-    '7989400000000000000000000788500000005796000000000000000000006888',
-    '7989400000000000000000000788400000004696000000000000000000006888',
-    '5888600033322100000000000689400000006985000000000013344520006888',
-    '4888700049888851000000000588820000028894000000000588899920006888',
-    '2888810049888888200000000188871000278883000000027988888820006888',
-    '0788820048888888830001300069887545888950000000388888888940007888',
-    '0688940038888888884000300017988888889600000005888888888810028887',
-    '0588850018888888888750000000589888985000000279888888888500049887',
-    '0388870007888888888893000000025766420000003888888888888300068897',
-    '0288882004988888888882000000000000000000002898888888887000088862',
-    '0078884001888888888830000000000000000000000168888888886000388820',
-    '0058887000598888888300002450000000000152000007888888893000598830',
-    '0038888300188888884000028986420000346898500003888888870000688940',
-    '0007888600049888940000388888980001898888940000498888820003888820',
-    '0004988830006889500004888888881001888888895000059889500018888600',
-    '0000788870001896000059888888882001888888889500006988100069888200',
-    '0000398894000470001698888888883001888888888962000584000288886000',
-    '0000069888100000027888888888894001888888888888610010000498881000',
-    '0000018888720000488888888888885001888888888888950000000788830000',
-    '0000003888940000598888888888886001888888888888882000004988400000',
-    '0000000059710000048884688888886003888888888889720000006786000000',
-    '0000000004103730002798888888886004888888888885000001000010000000',
-    '0000000000007985000058988888886003888888889730000048720000000000',
-    '0000000000007889600001478888887003888889874000001588882000000000',
-    '0000000000005988872000002578897004988875200000048888882000000000',
-    '0000000000000698888510000001344003543100000003798888950000000000',
-    '0000000000000048888885200000000000000000001478888889500000000000',
-    '0000000000000002688889864100000000000000367788888863000000000000',
-    '0000000000000000048988899864310000023455478588886200000000000000',
-    '0000000000000000000478778889887666888998368888630000000000000000',
-    '0000000000000000000003039888888888888888888863000000000000000000',
-    '0000000000000000000000007988888888888888885200000000000000000000',
-    '0000000000000000000000001245688988887555300000000000000000000000'
-  ];
-
-  const srcSize = DEADLOCK_SPRITE.length;
-  const srcCenter = (srcSize - 1) / 2;
-  const width = 54;
-  const height = 27;
-  const chars = ' .:-=+*#%@';
-  const durationMs = 2200;
-  const frameStepMs = 100;
-  const startTime = performance.now();
-  let lastStep = -1;
-  let rafId = null;
-  let done = false;
-
-  const getPixel = (x, y) => {
-    if (x < 0 || x >= srcSize || y < 0 || y >= srcSize) return 0;
-    const r = Math.hypot(x - srcCenter, y - srcCenter);
-    const sx = r > 22 && x >= 32 ? srcSize - 1 - x : x;
-    return Number(DEADLOCK_SPRITE[y][sx]);
-  };
-
-  const sampleSprite = (fx, fy) => {
-    const x0 = Math.floor(fx);
-    const y0 = Math.floor(fy);
-    const tx = fx - x0;
-    const ty = fy - y0;
-    const v00 = getPixel(x0, y0);
-    const v10 = getPixel(x0 + 1, y0);
-    const v01 = getPixel(x0, y0 + 1);
-    const v11 = getPixel(x0 + 1, y0 + 1);
-    const top = v00 * (1 - tx) + v10 * tx;
-    const bottom = v01 * (1 - tx) + v11 * tx;
-    return Math.round(top * (1 - ty) + bottom * ty);
-  };
-
-  const finish = () => {
-    if (done) return;
-    done = true;
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    splash.removeEventListener('click', finish);
-    window.removeEventListener('keydown', finish);
-    splash.classList.add('hidden');
-  };
-
-  splash.addEventListener('click', finish);
-  window.addEventListener('keydown', finish);
-
-  const renderFrame = (now) => {
-    if (done) return;
-    const elapsed = now - startTime;
-    if (elapsed >= durationMs) {
-      finish();
-      return;
-    }
-
-    const step = Math.floor(elapsed / frameStepMs);
-    if (step !== lastStep) {
-      lastStep = step;
-      const quantizedElapsed = step * frameStepMs;
-      const angle = (quantizedElapsed / durationMs) * Math.PI * 2;
-      const cosA = Math.cos(angle);
-      const sinA = Math.sin(angle);
-      const lines = [];
-
-      for (let y = 0; y < height; y++) {
-        let row = '';
-        const dy = ((y - (height - 1) / 2) / ((height - 2) / 2)) * srcCenter;
-        for (let x = 0; x < width; x++) {
-          const dx = ((x - (width - 1) / 2) / ((width - 4) / 2)) * srcCenter;
-          const fx = srcCenter + dx * cosA + dy * sinA;
-          const fy = srcCenter - dx * sinA + dy * cosA;
-          const level = sampleSprite(fx, fy);
-          row += level > 0 ? chars[level] : ' ';
-        }
-        lines.push(row);
-      }
-
-      spinner.textContent = lines.join('\n');
-      if (bootLog) {
-        if (elapsed < 750) {
-          bootLog.textContent = '> MOUNTING TELETYPE...';
-        } else if (elapsed < 1500) {
-          bootLog.textContent = '> INDEXING ARCHIVE...';
-        } else {
-          bootLog.textContent = '> LINK READY.';
-        }
-      }
-    }
-
-    rafId = requestAnimationFrame(renderFrame);
-  };
-
-  rafId = requestAnimationFrame(renderFrame);
-}
-
 document.addEventListener('click', (event) => {
-  if (event.target.closest('.txt-btn') || event.target.closest('.hero-overview-row') || event.target.closest('.search-item')) {
-    playRelayClunk();
+  if (
+    event.target.closest('.txt-btn') ||
+    event.target.closest('.hero-overview-row') ||
+    event.target.closest('.search-item')
+  ) {
+    sfx.playRelayClunk();
   }
 });
 
 document.addEventListener('change', (event) => {
   if (event.target.matches('select, input[type="checkbox"]')) {
-    playRelayClunk();
+    sfx.playRelayClunk();
   }
 });
 
@@ -990,9 +728,9 @@ elements.cancelLoginBtn.addEventListener('click', () => {
   updateScreenVisibility(currentState?.settings?.accountId);
 });
 
-elements.steamInput.addEventListener('keydown', () => playTypeTick());
-elements.filterInput.addEventListener('keydown', () => playTypeTick());
+elements.steamInput.addEventListener('keydown', () => sfx.playTypeTick());
+elements.filterInput.addEventListener('keydown', () => sfx.playTypeTick());
 
-runStartupAnimation();
+splash.runStartupAnimation();
 api.onStateUpdated((state) => renderState(state));
 api.getState().then((state) => renderState(state));

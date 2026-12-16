@@ -45,7 +45,6 @@ function getCumulativeStatValue(match, stat) {
       return Number(match.net_worth || 0);
     case 'wins':
       return isWin(match) ? 1 : 0;
-    case 'matches':
     default:
       return 1;
   }
@@ -99,7 +98,8 @@ function matchPassesSingleMatchRule(match, rule, heroesByName) {
 
   if (typeof rule.minKills === 'number' && kills < rule.minKills) return false;
   if (typeof rule.minAssists === 'number' && assists < rule.minAssists) return false;
-  if (typeof rule.minKillsPlusAssists === 'number' && kills + assists < rule.minKillsPlusAssists) return false;
+  if (typeof rule.minKillsPlusAssists === 'number' && kills + assists < rule.minKillsPlusAssists)
+    return false;
   if (typeof rule.maxDeaths === 'number' && deaths > rule.maxDeaths) return false;
   if (typeof rule.minDenies === 'number' && denies < rule.minDenies) return false;
   if (typeof rule.minLastHits === 'number' && lastHits < rule.minLastHits) return false;
@@ -636,9 +636,7 @@ function evaluateKillDistinctHeroes(sortedMatches, rule, heroesByName, metadataB
     const killedHeroIds = new Set();
     for (const p of matchInfo.players) {
       if (p.team === player.team) continue;
-      const killedByPlayer = (p.death_details || []).some(
-        (d) => d.killer_player_slot === player.player_slot
-      );
+      const killedByPlayer = (p.death_details || []).some((d) => d.killer_player_slot === player.player_slot);
       if (killedByPlayer) {
         killedHeroIds.add(p.hero_id);
       }
@@ -784,13 +782,7 @@ function evaluateAbilityDamageSingleMatch(sortedMatches, rule, heroesByName, met
     const enemySlots = new Set(
       matchInfo.players.filter((p) => p.team !== player.team).map((p) => p.player_slot)
     );
-    const total = sumDamageMatrixForSlots(
-      matchInfo,
-      player,
-      rule.abilityClassName,
-      new Set([0]),
-      enemySlots
-    );
+    const total = sumDamageMatrixForSlots(matchInfo, player, rule.abilityClassName, new Set([0]), enemySlots);
 
     if (total > best) best = total;
     if (qualifyingMatchId === null && total >= target) {
@@ -955,7 +947,7 @@ function evaluateKillStreakSingleMatch(sortedMatches, rule, heroesByName, metada
     for (const d of player.death_details || []) {
       events.push({ time: Number(d.game_time_s || 0), isKill: false });
     }
-    events.sort((a, b) => (a.time !== b.time ? a.time - b.time : (a.isKill ? 1 : -1)));
+    events.sort((a, b) => (a.time !== b.time ? a.time - b.time : a.isKill ? 1 : -1));
 
     let streak = 0;
     let maxStreak = 0;
@@ -1166,7 +1158,10 @@ function evaluateReplayAbilityMultiHit(sortedMatches, rule, heroesByName, replay
     if (!Array.isArray(events)) continue;
 
     const hits = events
-      .filter((ev) => ev.event_type === 'damage' && Number(ev.ability_id) === targetAbilityId && Number(ev.damage) > 0)
+      .filter(
+        (ev) =>
+          ev.event_type === 'damage' && Number(ev.ability_id) === targetAbilityId && Number(ev.damage) > 0
+      )
       .sort((a, b) => Number(a.tick) - Number(b.tick));
 
     let left = 0;
@@ -1210,7 +1205,9 @@ function evaluateAchievements({
 }) {
   const cutoff = Number(minStartTime || 0);
   const eligibleMatches = matches.filter((m) => Number(m.start_time || 0) >= cutoff);
-  const sortedMatches = [...eligibleMatches].sort((a, b) => Number(a.start_time || 0) - Number(b.start_time || 0));
+  const sortedMatches = [...eligibleMatches].sort(
+    (a, b) => Number(a.start_time || 0) - Number(b.start_time || 0)
+  );
   const unlocks = { ...previousUnlocks };
   const progressMap = {};
   const newlyUnlocked = [];
@@ -1369,62 +1366,32 @@ function evaluateAchievements({
       target = abilityResult.target;
       qualifyingMatchId = abilityResult.qualifyingMatchId;
     } else if (rule.type === 'ability_damage_single_match') {
-      const res = evaluateAbilityDamageSingleMatch(
-        sortedMatches,
-        rule,
-        heroesByName,
-        metadataByMatchId
-      );
+      const res = evaluateAbilityDamageSingleMatch(sortedMatches, rule, heroesByName, metadataByMatchId);
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;
     } else if (rule.type === 'ability_heal_single_match') {
-      const res = evaluateAbilityHealSingleMatch(
-        sortedMatches,
-        rule,
-        heroesByName,
-        metadataByMatchId
-      );
+      const res = evaluateAbilityHealSingleMatch(sortedMatches, rule, heroesByName, metadataByMatchId);
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;
     } else if (rule.type === 'revenge_after_death') {
-      const res = evaluateRevengeAfterDeath(
-        sortedMatches,
-        rule,
-        heroesByName,
-        metadataByMatchId
-      );
+      const res = evaluateRevengeAfterDeath(sortedMatches, rule, heroesByName, metadataByMatchId);
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;
     } else if (rule.type === 'revenge_ally_kills') {
-      const res = evaluateRevengeAllyKills(
-        sortedMatches,
-        rule,
-        heroesByName,
-        metadataByMatchId
-      );
+      const res = evaluateRevengeAllyKills(sortedMatches, rule, heroesByName, metadataByMatchId);
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;
     } else if (rule.type === 'kill_streak_single_match') {
-      const res = evaluateKillStreakSingleMatch(
-        sortedMatches,
-        rule,
-        heroesByName,
-        metadataByMatchId
-      );
+      const res = evaluateKillStreakSingleMatch(sortedMatches, rule, heroesByName, metadataByMatchId);
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;
     } else if (rule.type === 'street_brawl_wins') {
-      const res = evaluateStreetBrawlWins(
-        sortedMatches,
-        rule,
-        heroesByName,
-        metadataByMatchId
-      );
+      const res = evaluateStreetBrawlWins(sortedMatches, rule, heroesByName, metadataByMatchId);
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;

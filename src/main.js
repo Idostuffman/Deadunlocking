@@ -1,12 +1,25 @@
-const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage, dialog, shell, globalShortcut } = require('electron');
-const { execFile } = require('child_process');
+const { app, BrowserWindow, ipcMain, screen, dialog, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const { fetchHeroes, fetchMatchHistory, fetchMatchMetadata, fetchReplayEvents, normalizeSteamId, searchSteamPlayers } = require('./engine/api');
+const {
+  fetchHeroes,
+  fetchMatchHistory,
+  fetchMatchMetadata,
+  fetchReplayEvents,
+  normalizeSteamId,
+  searchSteamPlayers
+} = require('./engine/api');
 const { evaluateAchievements, matchesHeroFilter } = require('./engine/evaluator');
 const { loadState, saveState, loadCache, saveCache, nowEpochSeconds } = require('./engine/storage');
+const {
+  getAppIconPath,
+  createAppTray,
+  applyAutostartSettings,
+  checkDeadlockRunning,
+  createHotkeyManager
+} = require('./system');
 
 const OVERLAY_WIDTH = 360;
 const OVERLAY_HEIGHT = 110;
@@ -29,8 +42,8 @@ let pollTimer = null;
 let deadlockWatchTimer = null;
 let wasDeadlockRunning = false;
 let deadlockRunning = false;
-let registeredHotkey = '';
 let isQuitting = false;
+const hotkeyManager = createHotkeyManager(() => toggleDashboardWindow());
 
 let heroesData = { byId: {}, byName: {} };
 let achievementsList = [];
@@ -76,7 +89,9 @@ function trimMatchMetadata(meta) {
       }))
     })),
     damage_matrix: meta.damage_matrix || null,
-    is_street_brawl: Boolean(meta.game_mode === 4 || (Array.isArray(meta.street_brawl_rounds) && meta.street_brawl_rounds.length > 0))
+    is_street_brawl: Boolean(
+      meta.game_mode === 4 || (Array.isArray(meta.street_brawl_rounds) && meta.street_brawl_rounds.length > 0)
+    )
   };
 }
 
@@ -112,7 +127,13 @@ function loadAchievementsDefinitions() {
   return list.map((item) => {
     let resolvedIconUrl = '';
     if (item.heroIcon) {
-      const localPath = path.join(__dirname, '..', 'assets', 'heroes', `${slugifyHeroName(item.heroIcon)}.png`);
+      const localPath = path.join(
+        __dirname,
+        '..',
+        'assets',
+        'heroes',
+        `${slugifyHeroName(item.heroIcon)}.png`
+      );
       if (fs.existsSync(localPath)) {
         resolvedIconUrl = pathToFileURL(localPath).href;
       } else {
@@ -150,7 +171,6 @@ function getOverlayPosition(corner) {
       return { x: leftX, y: topY };
     case 'bottom-left':
       return { x: leftX, y: bottomY };
-    case 'bottom-right':
     default:
       return { x: rightX, y: bottomY };
   }
@@ -205,61 +225,14 @@ function showDashboardWindow() {
   dashboardWindow.focus();
 }
 
-function createTrayIcon() {
-  const size = 16;
-  const buf = Buffer.alloc(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const idx = (y * size + x) * 4;
-      const isBorder = x === 0 || y === 0 || x === size - 1 || y === size - 1;
-      const dx = Math.abs(x - 7.5);
-      const dy = Math.abs(y - 7.5);
-      const isDiamond = Math.abs(dx + dy - 4.5) <= 0.7;
-      if (isBorder || isDiamond) {
-        buf[idx] = 255;
-        buf[idx + 1] = 255;
-        buf[idx + 2] = 255;
-        buf[idx + 3] = 255;
-      } else {
-        buf[idx] = 0;
-        buf[idx + 1] = 0;
-        buf[idx + 2] = 0;
-        buf[idx + 3] = 255;
-      }
-    }
-  }
-  return nativeImage.createFromBitmap(buf, { width: size, height: size });
-}
-
-function getAppIconPath() {
-  return path.join(__dirname, '..', 'assets', 'icons', 'app_icon.png');
-}
-
 function createTray() {
-  const iconPath = getAppIconPath();
-  const trayImage = fs.existsSync(iconPath)
-    ? nativeImage.createFromPath(iconPath).resize({ width: 16, height: 16 })
-    : createTrayIcon();
-  tray = new Tray(trayImage);
-  tray.setToolTip('Deadlock Achievements');
-
-  const contextMenu = Menu.buildFromTemplate([
-    {
-      label: 'Open',
-      click: () => showDashboardWindow()
-    },
-    { type: 'separator' },
-    {
-      label: 'Quit',
-      click: () => {
-        isQuitting = true;
-        app.quit();
-      }
+  tray = createAppTray({
+    onOpen: () => showDashboardWindow(),
+    onQuit: () => {
+      isQuitting = true;
+      app.quit();
     }
-  ]);
-
-  tray.setContextMenu(contextMenu);
-  tray.on('click', () => showDashboardWindow());
+  });
 }
 
 function createDashboardWindow() {
@@ -270,7 +243,7 @@ function createDashboardWindow() {
     minHeight: 600,
     backgroundColor: '#000000',
     icon: getAppIconPath(),
-    title: 'DEADLOCK ACHIEVEMENTS',
+    title: 'FIELD DEEDS',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -314,62 +287,17 @@ function setScanStatus(status) {
   broadcastState();
 }
 
-function applyAutostartSettings(settings) {
-  try {
-    if (settings?.startWithDeadlock) {
-      app.setLoginItemSettings({
-        openAtLogin: true,
-        args: ['--watch-deadlock']
-      });
-    } else {
-      app.setLoginItemSettings({
-        openAtLogin: false,
-        args: []
-      });
-    }
-  } catch {
-  }
-}
-
-function checkDeadlockRunning() {
-  return new Promise((resolve) => {
-    execFile('tasklist', ['/FI', 'IMAGENAME eq project8.exe', '/NH'], { windowsHide: true }, (err, stdout) => {
-      if (err || !stdout) {
-        resolve(false);
-        return;
-      }
-      resolve(stdout.toLowerCase().includes('project8.exe'));
-    });
-  });
-}
-
 function toggleDashboardWindow() {
-  if (dashboardWindow && !dashboardWindow.isDestroyed() && dashboardWindow.isVisible() && dashboardWindow.isFocused()) {
+  if (
+    dashboardWindow &&
+    !dashboardWindow.isDestroyed() &&
+    dashboardWindow.isVisible() &&
+    dashboardWindow.isFocused()
+  ) {
     dashboardWindow.hide();
     return;
   }
   showDashboardWindow();
-}
-
-function applyGlobalHotkey(accelerator) {
-  try {
-    if (registeredHotkey) {
-      globalShortcut.unregister(registeredHotkey);
-      registeredHotkey = '';
-    }
-    const next = String(accelerator || '').trim();
-    if (!next) return { ok: true };
-    const registered = globalShortcut.register(next, () => {
-      toggleDashboardWindow();
-    });
-    if (registered) {
-      registeredHotkey = next;
-      return { ok: true };
-    }
-    return { ok: false, error: `Could not register hotkey: ${next}` };
-  } catch {
-    return { ok: false, error: 'Could not register hotkey.' };
-  }
 }
 
 function updateDeadlockWatcher() {
@@ -438,8 +366,7 @@ async function checkForAppUpdates() {
       };
       broadcastState();
     }
-  } catch {
-  }
+  } catch {}
 }
 
 function broadcastState() {
@@ -464,9 +391,6 @@ function sendToastToOverlay(achievement) {
   const customSoundUrl = resolvedSoundPath ? pathToFileURL(resolvedSoundPath).href : '';
   overlayWindow.webContents.send('overlay:showToast', {
     achievement,
-    soundEnabled: Boolean(appState.settings.soundEnabled),
-    soundVolume: typeof appState.settings.soundVolume === 'number' ? appState.settings.soundVolume : 0.8,
-    toastDurationMs: Number(appState.settings.toastDurationMs || 4200),
     customSoundUrl
   });
 }
@@ -529,7 +453,11 @@ function recomputeProgress(matches = cachedMatches) {
 
 function getMetadataNeededMatches(matches, { limit = 20 } = {}) {
   const metadataRules = achievementsList
-    .filter((a) => (METADATA_RULE_TYPES.has(a.rule?.type) || Boolean(a.rule?.requireAbilityHitClassName)) && !appState.unlocks[a.id])
+    .filter(
+      (a) =>
+        (METADATA_RULE_TYPES.has(a.rule?.type) || Boolean(a.rule?.requireAbilityHitClassName)) &&
+        !appState.unlocks[a.id]
+    )
     .map((a) => a.rule);
 
   if (metadataRules.length === 0) return [];
@@ -756,7 +684,7 @@ function registerIpcHandlers() {
     }
 
     if (typeof incoming.toggleHotkey === 'string') {
-      const hotkeyRes = applyGlobalHotkey(appState.settings.toggleHotkey);
+      const hotkeyRes = hotkeyManager.apply(appState.settings.toggleHotkey);
       if (!hotkeyRes.ok) {
         return { ok: false, error: hotkeyRes.error, state: buildPublicState() };
       }
@@ -882,7 +810,7 @@ app.whenReady().then(async () => {
 
   registerIpcHandlers();
   applyAutostartSettings(appState.settings);
-  applyGlobalHotkey(appState.settings.toggleHotkey);
+  hotkeyManager.apply(appState.settings.toggleHotkey);
   createOverlayWindow();
   if (!launchedInWatchMode) {
     createDashboardWindow();
@@ -907,7 +835,7 @@ app.on('before-quit', () => {
     clearInterval(deadlockWatchTimer);
     deadlockWatchTimer = null;
   }
-  globalShortcut.unregisterAll();
+  hotkeyManager.dispose();
   if (overlayWindow && !overlayWindow.isDestroyed()) {
     overlayWindow.close();
     overlayWindow = null;
