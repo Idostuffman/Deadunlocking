@@ -16,18 +16,19 @@ function playUnlockChime(volume = 0.8) {
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
     const notes = [
-      { freq: 587.33, type: 'sine', start: 0, dur: 0.22 },
-      { freq: 880.0, type: 'triangle', start: 0.09, dur: 0.42 }
+      { freq: 523.25, type: 'triangle', start: 0, dur: 0.28, mult: 1.0 },
+      { freq: 783.99, type: 'sine', start: 0.08, dur: 0.48, mult: 0.9 },
+      { freq: 1567.98, type: 'sine', start: 0.08, dur: 0.25, mult: 0.35 }
     ];
 
-    notes.forEach(({ freq, type, start, dur }) => {
+    notes.forEach(({ freq, type, start, dur, mult }) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now + start);
 
       gain.gain.setValueAtTime(0.001, now + start);
-      gain.gain.exponentialRampToValueAtTime(peakGain, now + start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, peakGain * mult), now + start + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
 
       osc.connect(gain);

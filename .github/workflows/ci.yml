@@ -5,7 +5,9 @@ on:
     branches:
       - main
       - master
+      - ui-improvements
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -27,3 +29,20 @@ jobs:
           node --check src/renderer/dashboard.js
           node --check src/renderer/overlay.js
           node -e "JSON.parse(require('fs').readFileSync('data/achievements.json', 'utf8'));"
+
+  build-windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deadlock-achievements-windows-exe
+          path: dist/*.exe
+          if-no-files-found: error

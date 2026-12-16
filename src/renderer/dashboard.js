@@ -1,5 +1,89 @@
 const api = window.deadlockAchievements;
 
+let sfxCtx = null;
+let lastTypeTickMs = 0;
+
+function getSfxContext() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!sfxCtx || sfxCtx.state === 'closed') {
+      sfxCtx = new AudioCtx();
+    }
+    if (sfxCtx.state === 'suspended') {
+      sfxCtx.resume().catch(() => {});
+    }
+    return sfxCtx;
+  } catch {
+    return null;
+  }
+}
+
+function getSfxVolume() {
+  if (currentState?.settings && currentState.settings.soundEnabled === false) return 0;
+  const vol = typeof currentState?.settings?.soundVolume === 'number' ? currentState.settings.soundVolume : 0.8;
+  return Math.max(0, Math.min(1, vol));
+}
+
+function playMechanicalClick(pitch = 1900, duration = 0.022, level = 0.25) {
+  const vol = getSfxVolume();
+  if (vol <= 0) return;
+  const ctx = getSfxContext();
+  if (!ctx) return;
+
+  try {
+    const now = ctx.currentTime;
+    const sampleCount = Math.max(64, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp((-i / sampleCount) * 6);
+    }
+
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(pitch, now);
+    filter.Q.setValueAtTime(2.2, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(Math.max(0.001, level * vol), now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+
+    const thump = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(135, now);
+    thump.frequency.exponentialRampToValueAtTime(55, now + 0.018);
+    thumpGain.gain.setValueAtTime(Math.max(0.001, level * 0.45 * vol), now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
+    thump.connect(thumpGain);
+    thumpGain.connect(ctx.destination);
+    thump.start(now);
+    thump.stop(now + 0.022);
+  } catch {
+  }
+}
+
+function playRelayClunk() {
+  playMechanicalClick(1450, 0.028, 0.3);
+  setTimeout(() => playMechanicalClick(2200, 0.016, 0.16), 24);
+}
+
+function playTypeTick() {
+  const nowMs = performance.now();
+  if (nowMs - lastTypeTickMs < 45) return;
+  lastTypeTickMs = nowMs;
+  playMechanicalClick(2400, 0.012, 0.12);
+}
+
 let currentState = null;
 let currentFilter = 'all';
 let currentCategory = 'all';
@@ -7,6 +91,7 @@ let currentHero = 'all';
 let currentSort = 'default';
 let currentSearch = '';
 let pendingAccount = null;
+let isSwitchingAccount = false;
 
 const elements = {
   updateBanner: document.getElementById('updateBanner'),
@@ -18,6 +103,10 @@ const elements = {
   searchBtn: document.getElementById('searchBtn'),
   saveIdBtn: document.getElementById('saveIdBtn'),
   searchResults: document.getElementById('searchResults'),
+  loginScreen: document.getElementById('loginScreen'),
+  loginFeedback: document.getElementById('loginFeedback'),
+  cancelLoginBtn: document.getElementById('cancelLoginBtn'),
+  switchAccountBtn: document.getElementById('switchAccountBtn'),
   activePlayerLabel: document.getElementById('activePlayerLabel'),
   deadlockStatusLabel: document.getElementById('deadlockStatusLabel'),
   cornerSelect: document.getElementById('cornerSelect'),
@@ -36,7 +125,6 @@ const elements = {
   scanStatusLine: document.getElementById('scanStatusLine'),
   feedbackBanner: document.getElementById('feedbackBanner'),
   showingCount: document.getElementById('showingCount'),
-  matchCountLabel: document.getElementById('matchCountLabel'),
   categoryFilter: document.getElementById('categoryFilter'),
   heroFilter: document.getElementById('heroFilter'),
   sortSelect: document.getElementById('sortSelect'),
@@ -56,6 +144,19 @@ const elements = {
 function showFeedback(message) {
   elements.feedbackBanner.textContent = `> ${message}`;
   elements.feedbackBanner.classList.remove('hidden');
+  if (elements.loginFeedback && !elements.loginScreen.classList.contains('hidden')) {
+    elements.loginFeedback.textContent = `> ${message}`;
+    elements.loginFeedback.classList.remove('hidden');
+  }
+}
+
+function updateScreenVisibility(accountId) {
+  const showLogin = !accountId || isSwitchingAccount;
+  elements.loginScreen.classList.toggle('hidden', !showLogin);
+  elements.cancelLoginBtn.classList.toggle('hidden', !Boolean(accountId && isSwitchingAccount));
+  if (showLogin) {
+    elements.steamInput.focus();
+  }
 }
 
 function openHistoryApprovalModal(accountId, playerName) {
@@ -85,6 +186,10 @@ async function confirmPendingAccount(includeOldMatches) {
     showFeedback(res.error || 'Could not save Steam ID.');
     return;
   }
+
+  isSwitchingAccount = false;
+  elements.loginFeedback.classList.add('hidden');
+  updateScreenVisibility(accountId);
 
   const label = playerName || accountId;
   showFeedback(
@@ -151,6 +256,8 @@ function renderState(state) {
     elements.activePlayerLabel.textContent = 'Not connected';
   }
 
+  updateScreenVisibility(settings.accountId);
+
   if (deadlockRunning) {
     elements.deadlockStatusLabel.textContent = 'RUNNING';
     elements.deadlockStatusLabel.classList.add('status-running');
@@ -167,7 +274,6 @@ function renderState(state) {
   elements.durationSelect.value = String(Number(settings.toastDurationMs || 4200));
   const soundPath = String(settings.customSoundPath || '').trim();
   elements.soundFileLabel.textContent = soundPath ? soundPath.split(/[\\/]/).pop() : 'default';
-  elements.matchCountLabel.textContent = `${matchCount || 0} new matches tracked`;
 
   populateFilterOptions(achievements);
   renderAchievementsGrid();
@@ -696,6 +802,7 @@ elements.clearFiltersBtn.addEventListener('click', () => {
 function runStartupAnimation() {
   const splash = document.getElementById('startupSplash');
   const spinner = document.getElementById('asciiSpinner');
+  const bootLog = document.getElementById('splashBootLog');
   if (!splash || !spinner) return;
 
   const DEADLOCK_SPRITE = [
@@ -767,13 +874,36 @@ function runStartupAnimation() {
 
   const srcSize = DEADLOCK_SPRITE.length;
   const srcCenter = (srcSize - 1) / 2;
-  const width = 52;
-  const height = 26;
+  const width = 54;
+  const height = 27;
   const chars = ' .:-=+*#%@';
   const durationMs = 2200;
+  const frameStepMs = 100;
   const startTime = performance.now();
+  let lastStep = -1;
   let rafId = null;
   let done = false;
+
+  const getPixel = (x, y) => {
+    if (x < 0 || x >= srcSize || y < 0 || y >= srcSize) return 0;
+    const r = Math.hypot(x - srcCenter, y - srcCenter);
+    const sx = r > 22 && x >= 32 ? srcSize - 1 - x : x;
+    return Number(DEADLOCK_SPRITE[y][sx]);
+  };
+
+  const sampleSprite = (fx, fy) => {
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const v00 = getPixel(x0, y0);
+    const v10 = getPixel(x0 + 1, y0);
+    const v01 = getPixel(x0, y0 + 1);
+    const v11 = getPixel(x0 + 1, y0 + 1);
+    const top = v00 * (1 - tx) + v10 * tx;
+    const bottom = v01 * (1 - tx) + v11 * tx;
+    return Math.round(top * (1 - ty) + bottom * ty);
+  };
 
   const finish = () => {
     if (done) return;
@@ -795,34 +925,73 @@ function runStartupAnimation() {
       return;
     }
 
-    const angle = (elapsed / durationMs) * Math.PI * 2;
-    const cosA = Math.cos(angle);
-    const sinA = Math.sin(angle);
-    const lines = [];
+    const step = Math.floor(elapsed / frameStepMs);
+    if (step !== lastStep) {
+      lastStep = step;
+      const quantizedElapsed = step * frameStepMs;
+      const angle = (quantizedElapsed / durationMs) * Math.PI * 2;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const lines = [];
 
-    for (let y = 0; y < height; y++) {
-      let row = '';
-      const dy = ((y - (height - 1) / 2) / (height / 2)) * srcCenter;
-      for (let x = 0; x < width; x++) {
-        const dx = ((x - (width - 1) / 2) / (width / 2)) * srcCenter;
-        const sx = Math.round(srcCenter + dx * cosA + dy * sinA);
-        const sy = Math.round(srcCenter - dx * sinA + dy * cosA);
-        if (sx >= 0 && sx < srcSize && sy >= 0 && sy < srcSize) {
-          const level = Number(DEADLOCK_SPRITE[sy][sx]);
+      for (let y = 0; y < height; y++) {
+        let row = '';
+        const dy = ((y - (height - 1) / 2) / ((height - 2) / 2)) * srcCenter;
+        for (let x = 0; x < width; x++) {
+          const dx = ((x - (width - 1) / 2) / ((width - 4) / 2)) * srcCenter;
+          const fx = srcCenter + dx * cosA + dy * sinA;
+          const fy = srcCenter - dx * sinA + dy * cosA;
+          const level = sampleSprite(fx, fy);
           row += level > 0 ? chars[level] : ' ';
+        }
+        lines.push(row);
+      }
+
+      spinner.textContent = lines.join('\n');
+      if (bootLog) {
+        if (elapsed < 750) {
+          bootLog.textContent = '> MOUNTING TELETYPE...';
+        } else if (elapsed < 1500) {
+          bootLog.textContent = '> INDEXING ARCHIVE...';
         } else {
-          row += ' ';
+          bootLog.textContent = '> LINK READY.';
         }
       }
-      lines.push(row);
     }
 
-    spinner.textContent = lines.join('\n');
     rafId = requestAnimationFrame(renderFrame);
   };
 
   rafId = requestAnimationFrame(renderFrame);
 }
+
+document.addEventListener('click', (event) => {
+  if (event.target.closest('.txt-btn') || event.target.closest('.hero-overview-row') || event.target.closest('.search-item')) {
+    playRelayClunk();
+  }
+});
+
+document.addEventListener('change', (event) => {
+  if (event.target.matches('select, input[type="checkbox"]')) {
+    playRelayClunk();
+  }
+});
+
+elements.switchAccountBtn.addEventListener('click', () => {
+  isSwitchingAccount = true;
+  elements.loginFeedback.classList.add('hidden');
+  elements.searchResults.classList.add('hidden');
+  updateScreenVisibility(currentState?.settings?.accountId);
+});
+
+elements.cancelLoginBtn.addEventListener('click', () => {
+  isSwitchingAccount = false;
+  elements.searchResults.classList.add('hidden');
+  updateScreenVisibility(currentState?.settings?.accountId);
+});
+
+elements.steamInput.addEventListener('keydown', () => playTypeTick());
+elements.filterInput.addEventListener('keydown', () => playTypeTick());
 
 runStartupAnimation();
 api.onStateUpdated((state) => renderState(state));
