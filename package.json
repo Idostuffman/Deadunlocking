@@ -7,6 +7,9 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/evaluator.test.js",
+    "lint": "biome lint src test",
+    "format": "biome format --write src test",
+    "check": "biome check src test",
     "build": "electron-builder --win portable",
     "build:installer": "electron-builder --win nsis"
   },
@@ -14,6 +17,7 @@
     "fzstd": "^0.1.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "electron": "^35.0.0",
     "electron-builder": "^26.18.0"
   },

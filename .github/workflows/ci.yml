@@ -19,13 +19,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run check
       - run: npm test
       - run: |
           node --check src/main.js
+          node --check src/system.js
           node --check src/preload.js
           node --check src/engine/api.js
           node --check src/engine/evaluator.js
           node --check src/engine/storage.js
+          node --check src/renderer/sfx.js
+          node --check src/renderer/splash.js
           node --check src/renderer/dashboard.js
           node --check src/renderer/overlay.js
           node -e "JSON.parse(require('fs').readFileSync('data/achievements.json', 'utf8'));"

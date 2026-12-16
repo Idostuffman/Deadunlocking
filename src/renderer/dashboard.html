@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEADLOCK ACHIEVEMENTS</title>
+  <title>FIELD DEEDS</title>
   <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
@@ -39,14 +39,14 @@
   </div>
   <div class="terminal">
     <div class="shell-prompt">
-      <span>deadlock@newyork-1949:~$ ./achievements --watch</span><span class="cursor-block">_</span>
+      <span>ysh@neonprime:america/nyc/maelstrom/2/field_deeds$ --watch</span><span class="cursor-block">_</span>
     </div>
     <div id="updateBanner" class="line-row update-banner hidden">
       <span id="updateText">UPDATE AVAILABLE</span>
       <button id="openUpdateBtn" class="txt-btn" type="button">[OPEN RELEASE]</button>
     </div>
     <header class="line-row header-line">
-      <strong>DEADLOCK ACHIEVEMENTS</strong>
+      <strong>FIELD DEEDS</strong>
       <span>
         UNLOCKED: <span id="unlockedCount">0 / 0</span> |
         <span id="overallPercent">0%</span>
@@ -71,10 +71,6 @@
           <option value="top-left">top-left</option>
         </select>
         <label class="checkbox-label">
-          <input id="soundToggle" type="checkbox" checked />
-          <span>SOUND</span>
-        </label>
-        <label class="checkbox-label">
           <input id="autostartDeadlockToggle" type="checkbox" />
           <span>AUTOSTART WITH DEADLOCK</span>
         </label>
@@ -91,22 +87,6 @@
           <option value="Alt+Shift+A">Alt+Shift+A</option>
           <option value="F9">F9</option>
           <option value="">Off</option>
-        </select>
-        <label for="volumeSelect">VOL:</label>
-        <select id="volumeSelect">
-          <option value="0">0%</option>
-          <option value="0.25">25%</option>
-          <option value="0.5">50%</option>
-          <option value="0.75">75%</option>
-          <option value="0.8">80%</option>
-          <option value="1">100%</option>
-        </select>
-        <label for="durationSelect">TIME:</label>
-        <select id="durationSelect">
-          <option value="3000">3s</option>
-          <option value="4200">4.2s</option>
-          <option value="6000">6s</option>
-          <option value="8000">8s</option>
         </select>
         <button id="pickSoundBtn" class="txt-btn" type="button">[SOUND FILE]</button>
         <button id="clearSoundBtn" class="txt-btn" type="button">[DEFAULT SOUND]</button>
@@ -193,6 +173,8 @@
     </div>
   </div>
 
+  <script src="sfx.js"></script>
+  <script src="splash.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

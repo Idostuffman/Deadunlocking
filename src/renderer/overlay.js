@@ -38,34 +38,30 @@ function playUnlockChime(volume = 0.8) {
     });
 
     setTimeout(() => ctx.close().catch(() => {}), 900);
-  } catch {
-  }
+  } catch {}
 }
 
-function playUnlockSound({ soundEnabled, soundVolume, customSoundUrl }) {
-  if (!soundEnabled) return;
-  const safeVol = Math.max(0, Math.min(1, Number(soundVolume ?? 0.8)));
-  if (safeVol <= 0) return;
+function playUnlockSound(customSoundUrl) {
+  const fixedVolume = 0.8;
 
   if (customSoundUrl) {
     try {
       const audio = new Audio(customSoundUrl);
-      audio.volume = safeVol;
-      audio.play().catch(() => playUnlockChime(safeVol));
+      audio.volume = fixedVolume;
+      audio.play().catch(() => playUnlockChime(fixedVolume));
       return;
-    } catch {
-    }
+    } catch {}
   }
-  playUnlockChime(safeVol);
+  playUnlockChime(fixedVolume);
 }
 
 function showNextToast() {
   if (isShowing || queue.length === 0) return;
   isShowing = true;
 
-  const { achievement, soundEnabled, soundVolume, toastDurationMs, customSoundUrl } = queue.shift();
-  playUnlockSound({ soundEnabled, soundVolume, customSoundUrl });
-  const durationMs = Math.max(1500, Number(toastDurationMs || 4200));
+  const { achievement, customSoundUrl } = queue.shift();
+  playUnlockSound(customSoundUrl);
+  const durationMs = 4200;
 
   const iconHtml = achievement.resolvedIconUrl
     ? `<img src="${achievement.resolvedIconUrl}" alt="" />`
@@ -100,7 +96,7 @@ function showNextToast() {
 }
 
 api.onShowToast((payload) => {
-  if (!payload || !payload.achievement) return;
+  if (!payload?.achievement) return;
   queue.push(payload);
   showNextToast();
 });

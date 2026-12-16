@@ -154,8 +154,7 @@ async function fetchMatchHistory(accountId) {
       if (Array.isArray(fallbackData)) {
         return fallbackData;
       }
-    } catch {
-    }
+    } catch {}
     throw new Error('Deadlock API rate limit reached. Please wait a moment and try again.');
   }
 
@@ -220,10 +219,17 @@ ORDER BY tick ASC
 }
 
 function isZstdBuffer(bytes) {
-  return bytes.length >= 4 && bytes[0] === 0x28 && bytes[1] === 0xb5 && bytes[2] === 0x2f && bytes[3] === 0xfd;
+  return (
+    bytes.length >= 4 && bytes[0] === 0x28 && bytes[1] === 0xb5 && bytes[2] === 0x2f && bytes[3] === 0xfd
+  );
 }
 
-async function fetchReplayEvents(matchId, heroId, abilityIds, { pollIntervalMs = 4000, maxAttempts = 25 } = {}) {
+async function fetchReplayEvents(
+  matchId,
+  heroId,
+  abilityIds,
+  { pollIntervalMs = 4000, maxAttempts = 25 } = {}
+) {
   if (!matchId || !heroId) return null;
   const query = buildHeroReplayQuery(heroId, abilityIds);
 
@@ -247,7 +253,7 @@ async function fetchReplayEvents(matchId, heroId, abilityIds, { pollIntervalMs =
     }
 
     const job = await submitRes.json();
-    if (!job || !job.job_id) return null;
+    if (!job?.job_id) return null;
 
     let resultUrl = job.result_url || null;
     let status = job.status;
