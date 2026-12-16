@@ -12,6 +12,8 @@ let currentSort = 'default';
 let currentSearch = '';
 let pendingAccount = null;
 let isSwitchingAccount = false;
+let lastGridSignature = '';
+let gridScrollObserver = null;
 
 const elements = {
   updateBanner: document.getElementById('updateBanner'),
@@ -29,6 +31,7 @@ const elements = {
   switchAccountBtn: document.getElementById('switchAccountBtn'),
   activePlayerLabel: document.getElementById('activePlayerLabel'),
   deadlockStatusLabel: document.getElementById('deadlockStatusLabel'),
+  lastSyncLabel: document.getElementById('lastSyncLabel'),
   cornerSelect: document.getElementById('cornerSelect'),
   autostartDeadlockToggle: document.getElementById('autostartDeadlockToggle'),
   hotkeySelect: document.getElementById('hotkeySelect'),
@@ -132,9 +135,40 @@ function makeAsciiBar(current, target, width = 12) {
   return `[${'#'.repeat(filled)}${'-'.repeat(width - filled)}]`;
 }
 
+function formatSyncTime(isoString) {
+  if (!isoString) return '--:--';
+  try {
+    return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '--:--';
+  }
+}
+
+function buildGridSignature(state) {
+  const pins = Array.isArray(state.settings?.pinnedIds) ? state.settings.pinnedIds.join(',') : '';
+  let progressHash = 0;
+  for (const ach of state.achievements) {
+    const p = state.progressMap[ach.id];
+    if (p) {
+      progressHash += (p.unlocked ? 1000003 : 0) + Number(p.current || 0);
+    }
+  }
+  return [
+    state.achievements.length,
+    progressHash,
+    pins,
+    currentFilter,
+    currentCategory,
+    currentHero,
+    currentSort,
+    currentSearch
+  ].join('|');
+}
+
 function renderState(state) {
   currentState = state;
-  const { settings, achievements, progressMap, scanStatus, updateInfo, deadlockRunning } = state;
+  const { settings, achievements, progressMap, scanStatus, updateInfo, deadlockRunning, lastSyncedAt } =
+    state;
 
   if (updateInfo?.version) {
     elements.updateText.textContent = `UPDATE AVAILABLE: ${updateInfo.version}`;
@@ -183,6 +217,7 @@ function renderState(state) {
     elements.deadlockStatusLabel.classList.remove('status-running');
   }
 
+  elements.lastSyncLabel.textContent = formatSyncTime(lastSyncedAt);
   elements.cornerSelect.value = settings.overlayCorner || 'bottom-right';
   elements.autostartDeadlockToggle.checked = Boolean(settings.startWithDeadlock);
   elements.hotkeySelect.value = settings.toggleHotkey ?? 'CommandOrControl+Shift+A';
@@ -190,7 +225,10 @@ function renderState(state) {
   elements.soundFileLabel.textContent = soundPath ? soundPath.split(/[\\/]/).pop() : 'default';
 
   populateFilterOptions(achievements);
-  renderAchievementsGrid();
+  const nextSig = buildGridSignature(state);
+  if (nextSig !== lastGridSignature) {
+    renderAchievementsGrid();
+  }
 }
 
 function populateFilterOptions(achievements) {
@@ -275,6 +313,8 @@ function renderHeroOverview() {
     if (hero.iconUrl) {
       const img = document.createElement('img');
       img.className = 'hero-overview-icon';
+      img.loading = 'lazy';
+      img.decoding = 'async';
       img.src = hero.iconUrl;
       img.alt = '';
       row.appendChild(img);
@@ -320,8 +360,88 @@ async function togglePinAchievement(achId) {
   await api.saveSettings({ pinnedIds: nextPins });
 }
 
+function disconnectGridObserver() {
+  if (gridScrollObserver) {
+    gridScrollObserver.disconnect();
+    gridScrollObserver = null;
+  }
+}
+
+function createAchievementElement(ach, progressMap, pinnedSet) {
+  const prog = progressMap[ach.id] || { current: 0, target: 1, unlocked: false, unlockInfo: null };
+  const isHiddenLocked = Boolean(ach.hidden && !prog.unlocked);
+  const mark = prog.unlocked ? '[X]' : '[ ]';
+  const bar = makeAsciiBar(prog.current, prog.target, 12);
+  const unlockText =
+    prog.unlocked && prog.unlockInfo ? ` | UNLOCKED: ${formatDate(prog.unlockInfo.unlockedAt)}` : '';
+
+  const entry = document.createElement('div');
+  entry.className = `ach-entry ${prog.unlocked ? 'unlocked' : 'locked'}`;
+
+  const iconBox = document.createElement('div');
+  iconBox.className = 'ach-icon-box';
+  if (isHiddenLocked) {
+    iconBox.textContent = '?';
+  } else if (ach.resolvedIconUrl) {
+    const img = document.createElement('img');
+    img.className = 'ach-pixel-icon';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.src = ach.resolvedIconUrl;
+    img.alt = '';
+    iconBox.appendChild(img);
+  } else {
+    iconBox.textContent = ach.icon || 'DL';
+  }
+
+  const content = document.createElement('div');
+  content.className = 'ach-content';
+
+  const heroNames = Array.isArray(ach.rule?.heroNames) ? ach.rule.heroNames : [];
+  const label =
+    (ach.category === 'Hero' || ach.category === 'Secret') && heroNames.length > 0
+      ? heroNames.join(' / ')
+      : ach.category || 'General';
+
+  const headRow = document.createElement('div');
+  headRow.className = 'ach-head-row';
+
+  const head = document.createElement('div');
+  head.className = 'ach-head';
+  head.textContent = isHiddenLocked ? '[ ] ??? (Secret)' : `${mark} ${ach.title} (${label})`;
+
+  const isPinned = pinnedSet.has(ach.id);
+  const pinBtn = document.createElement('button');
+  pinBtn.type = 'button';
+  pinBtn.className = `txt-btn pin-btn${isPinned ? ' pinned' : ''}`;
+  pinBtn.textContent = isPinned ? '[PINNED]' : '[PIN]';
+  pinBtn.addEventListener('click', () => togglePinAchievement(ach.id));
+
+  headRow.appendChild(head);
+  headRow.appendChild(pinBtn);
+
+  const desc = document.createElement('div');
+  desc.className = 'ach-desc';
+  desc.textContent = isHiddenLocked ? 'Hidden achievement — unlock to reveal.' : ach.description;
+
+  const meta = document.createElement('div');
+  meta.className = 'ach-meta';
+  meta.textContent = isHiddenLocked
+    ? '[------------] ???'
+    : `${bar} ${prog.current}/${prog.target}${unlockText}`;
+
+  content.appendChild(headRow);
+  content.appendChild(desc);
+  content.appendChild(meta);
+  entry.appendChild(iconBox);
+  entry.appendChild(content);
+  return entry;
+}
+
 function renderAchievementsGrid() {
   if (!currentState) return;
+  disconnectGridObserver();
+  lastGridSignature = buildGridSignature(currentState);
   if (currentFilter === 'heroes') {
     renderHeroOverview();
     return;
@@ -404,73 +524,41 @@ function renderAchievementsGrid() {
     return;
   }
 
-  for (const ach of filtered) {
-    const prog = progressMap[ach.id] || { current: 0, target: 1, unlocked: false, unlockInfo: null };
-    const isHiddenLocked = Boolean(ach.hidden && !prog.unlocked);
-    const mark = prog.unlocked ? '[X]' : '[ ]';
-    const bar = makeAsciiBar(prog.current, prog.target, 12);
-    const unlockText =
-      prog.unlocked && prog.unlockInfo ? ` | UNLOCKED: ${formatDate(prog.unlockInfo.unlockedAt)}` : '';
+  const batchSize = 60;
+  let renderedCount = 0;
 
-    const entry = document.createElement('div');
-    entry.className = `ach-entry ${prog.unlocked ? 'unlocked' : 'locked'}`;
-
-    const iconBox = document.createElement('div');
-    iconBox.className = 'ach-icon-box';
-    if (isHiddenLocked) {
-      iconBox.textContent = '?';
-    } else if (ach.resolvedIconUrl) {
-      const img = document.createElement('img');
-      img.className = 'ach-pixel-icon';
-      img.src = ach.resolvedIconUrl;
-      img.alt = '';
-      iconBox.appendChild(img);
-    } else {
-      iconBox.textContent = ach.icon || 'DL';
+  const appendBatch = () => {
+    const frag = document.createDocumentFragment();
+    const end = Math.min(renderedCount + batchSize, filtered.length);
+    for (let i = renderedCount; i < end; i++) {
+      frag.appendChild(createAchievementElement(filtered[i], progressMap, pinnedSet));
     }
+    renderedCount = end;
+    elements.achievementGrid.appendChild(frag);
+  };
 
-    const content = document.createElement('div');
-    content.className = 'ach-content';
+  appendBatch();
 
-    const heroNames = Array.isArray(ach.rule?.heroNames) ? ach.rule.heroNames : [];
-    const label =
-      (ach.category === 'Hero' || ach.category === 'Secret') && heroNames.length > 0
-        ? heroNames.join(' / ')
-        : ach.category || 'General';
+  if (renderedCount < filtered.length) {
+    const sentinel = document.createElement('div');
+    sentinel.className = 'muted';
+    sentinel.textContent = '...';
+    elements.achievementGrid.appendChild(sentinel);
 
-    const headRow = document.createElement('div');
-    headRow.className = 'ach-head-row';
-
-    const head = document.createElement('div');
-    head.className = 'ach-head';
-    head.textContent = isHiddenLocked ? '[ ] ??? (Secret)' : `${mark} ${ach.title} (${label})`;
-
-    const isPinned = pinnedSet.has(ach.id);
-    const pinBtn = document.createElement('button');
-    pinBtn.type = 'button';
-    pinBtn.className = `txt-btn pin-btn${isPinned ? ' pinned' : ''}`;
-    pinBtn.textContent = isPinned ? '[PINNED]' : '[PIN]';
-    pinBtn.addEventListener('click', () => togglePinAchievement(ach.id));
-
-    headRow.appendChild(head);
-    headRow.appendChild(pinBtn);
-
-    const desc = document.createElement('div');
-    desc.className = 'ach-desc';
-    desc.textContent = isHiddenLocked ? 'Hidden achievement — unlock to reveal.' : ach.description;
-
-    const meta = document.createElement('div');
-    meta.className = 'ach-meta';
-    meta.textContent = isHiddenLocked
-      ? '[------------] ???'
-      : `${bar} ${prog.current}/${prog.target}${unlockText}`;
-
-    content.appendChild(headRow);
-    content.appendChild(desc);
-    content.appendChild(meta);
-    entry.appendChild(iconBox);
-    entry.appendChild(content);
-    elements.achievementGrid.appendChild(entry);
+    gridScrollObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        sentinel.remove();
+        appendBatch();
+        if (renderedCount < filtered.length) {
+          elements.achievementGrid.appendChild(sentinel);
+        } else {
+          disconnectGridObserver();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    gridScrollObserver.observe(sentinel);
   }
 }
 

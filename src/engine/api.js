@@ -3,6 +3,31 @@ const { decompress } = require('fzstd');
 const API_BASE = 'https://api.deadlock-api.com/v1';
 const STEAM_ID64_BASE = 76561197960265728n;
 
+async function fetchWithRetry(url, options = {}, { retries = 2, timeoutMs = 15000 } = {}) {
+  let lastError = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...options,
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      if ((res.status === 429 || res.status >= 500) && attempt < retries) {
+        const retryAfter = Number(res.headers?.get('retry-after') || 0);
+        const delayMs = retryAfter > 0 ? Math.min(retryAfter * 1000, 5000) : 500 * 3 ** attempt;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastError = err;
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, 500 * 3 ** attempt));
+      }
+    }
+  }
+  throw lastError || new Error('Request failed');
+}
+
 const FALLBACK_HEROES = [
   { id: 1, name: 'Infernus', icon: '' },
   { id: 2, name: 'Seven', icon: '' },
@@ -100,10 +125,11 @@ function buildHeroMaps(heroList) {
 
 async function fetchHeroes() {
   try {
-    const res = await fetch(`${API_BASE}/assets/heroes`, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(10000)
-    });
+    const res = await fetchWithRetry(
+      `${API_BASE}/assets/heroes`,
+      { headers: { Accept: 'application/json' } },
+      { retries: 1, timeoutMs: 10000 }
+    );
     if (!res.ok) {
       throw new Error(`Hero fetch failed with HTTP ${res.status}`);
     }
@@ -143,10 +169,11 @@ async function fetchMatchHistory(accountId) {
   }
 
   const url = `${API_BASE}/players/${normalized}/match-history`;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(15000)
-  });
+  const res = await fetchWithRetry(
+    url,
+    { headers: { Accept: 'application/json' } },
+    { retries: 2, timeoutMs: 15000 }
+  );
 
   if (res.status === 429) {
     try {
@@ -170,10 +197,11 @@ async function fetchMatchMetadata(matchId) {
   if (!matchId) return null;
   try {
     const url = `${API_BASE}/matches/${matchId}/metadata`;
-    const res = await fetch(url, {
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(15000)
-    });
+    const res = await fetchWithRetry(
+      url,
+      { headers: { Accept: 'application/json' } },
+      { retries: 2, timeoutMs: 15000 }
+    );
     if (!res.ok) return null;
     const data = await res.json();
     return data?.match_info || null;
@@ -234,19 +262,22 @@ async function fetchReplayEvents(
   const query = buildHeroReplayQuery(heroId, abilityIds);
 
   try {
-    const submitRes = await fetch(`${API_BASE}/matches/demo/query`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
+    const submitRes = await fetchWithRetry(
+      `${API_BASE}/matches/demo/query`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({
+          match_id: Number(matchId),
+          query,
+          format: 'ndjson'
+        })
       },
-      body: JSON.stringify({
-        match_id: Number(matchId),
-        query,
-        format: 'ndjson'
-      }),
-      signal: AbortSignal.timeout(15000)
-    });
+      { retries: 2, timeoutMs: 15000 }
+    );
 
     if (submitRes.status !== 200 && submitRes.status !== 202) {
       return null;

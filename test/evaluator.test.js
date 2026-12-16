@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const { normalizeSteamId, buildHeroMaps, FALLBACK_HEROES } = require('../src/engine/api');
 const { evaluateAchievements } = require('../src/engine/evaluator');
+const { trimMatchMetadata } = require('../src/engine/metadata');
 const { loadState, saveState } = require('../src/engine/storage');
 
 const achievements = JSON.parse(
@@ -1049,6 +1050,7 @@ test('all assets, rule types, hero names, and metadata stats pass repo guardrail
 
   const evalSrc = fs.readFileSync(path.join(rootDir, 'src', 'engine', 'evaluator.js'), 'utf8');
   const mainSrc = fs.readFileSync(path.join(rootDir, 'src', 'main.js'), 'utf8');
+  const metaSrc = fs.readFileSync(path.join(rootDir, 'src', 'engine', 'metadata.js'), 'utf8');
 
   const handledTypes = new Set(
     (evalSrc.match(/rule\.type === '([^']+)'/g) || []).map((m) => m.match(/'([^']+)'/)[1])
@@ -1057,7 +1059,7 @@ test('all assets, rule types, hero names, and metadata stats pass repo guardrail
   const metaTypes = new Set((metaMatch[1].match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1)));
   const replayMatch = mainSrc.match(/const REPLAY_RULE_TYPES = new Set\(\[([\s\S]*?)\]\);/);
   const replayTypes = new Set((replayMatch[1].match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1)));
-  const trimMatch = mainSrc.match(/stats:\s*\(p\.stats \|\| \[\]\)\.map\(\(s\) => \(\{([\s\S]*?)\}\)\)/);
+  const trimMatch = metaSrc.match(/idx === lastIdx\s*\?\s*\{([\s\S]*?)\}/);
   const trimmedStats = new Set((trimMatch[1].match(/([a-z_]+):/g) || []).map((s) => s.slice(0, -1)));
   const nonMetaTypes = new Set([
     'single_match',
@@ -1099,4 +1101,93 @@ test('all assets, rule types, hero names, and metadata stats pass repo guardrail
       assert.ok(trimmedStats.has(rule.stat), `Stat ${rule.stat} missing in trimMatchMetadata`);
     }
   }
+});
+
+test('trimMatchMetadata compacts damage_matrix and stats while preserving evaluation results', () => {
+  const rawMeta = {
+    game_mode: 4,
+    players: [
+      {
+        account_id: 1,
+        player_slot: 0,
+        team: 0,
+        hero_id: 6,
+        assists: 8,
+        deaths: 1,
+        items: [
+          { item_id: 1, game_time_s: 0 },
+          { item_id: 2, game_time_s: 120 }
+        ],
+        death_details: [{ killer_player_slot: 6, game_time_s: 100, death_pos: { x: 1, y: 2, z: 3 } }],
+        stats: [
+          { net_worth: 2000, boss_damage: 0, player_damage: 500, melee_kills: 1 },
+          { net_worth: 15000, boss_damage: 1800, player_damage: 9000, melee_kills: 10 }
+        ]
+      },
+      {
+        account_id: 2,
+        player_slot: 6,
+        team: 1,
+        hero_id: 1,
+        assists: 2,
+        deaths: 4,
+        items: [],
+        death_details: [],
+        stats: [
+          { net_worth: 14000, boss_damage: 0 },
+          { net_worth: 12000, boss_damage: 0 }
+        ]
+      }
+    ],
+    damage_matrix: {
+      source_details: {
+        source_name: ['Ability', 'citadel_ability_bull_heal', 'citadel_ability_bull_charge', 'Bullet'],
+        stat_type: [0, 1, 0, 3]
+      },
+      damage_dealers: [
+        {
+          dealer_player_slot: 0,
+          damage_sources: [
+            { source_details_index: 0, damage_to_players: [{ target_player_slot: 6, damage: [100, 900] }] },
+            { source_details_index: 1, damage_to_players: [{ target_player_slot: 0, damage: [100, 620] }] },
+            { source_details_index: 2, damage_to_players: [{ target_player_slot: 6, damage: [200, 1600] }] },
+            { source_details_index: 3, damage_to_players: [{ target_player_slot: 6, damage: [50, 500] }] }
+          ]
+        },
+        {
+          dealer_player_slot: 6,
+          damage_sources: [
+            { source_details_index: 2, damage_to_players: [{ target_player_slot: 0, damage: [100, 900] }] }
+          ]
+        }
+      ]
+    }
+  };
+
+  const trimmed = trimMatchMetadata(rawMeta, 1);
+  assert.equal(trimmed.damage_matrix.damage_dealers.length, 1);
+  assert.equal(trimmed.damage_matrix.source_details.source_name.length, 2);
+  assert.equal(trimmed.players[0].death_details[0].death_pos, undefined);
+  assert.equal(trimmed.is_street_brawl, true);
+
+  const match = { match_id: 901, account_id: 1, hero_id: 6, player_match_outcome: 1, start_time: 100 };
+  const rawRes = evaluateAchievements({
+    achievements,
+    heroesByName,
+    matches: [match],
+    metadataByMatchId: { 901: rawMeta }
+  });
+  const trimmedRes = evaluateAchievements({
+    achievements,
+    heroesByName,
+    matches: [match],
+    metadataByMatchId: { 901: trimmed }
+  });
+
+  assert.equal(trimmedRes.progressMap.abrams_bookworm.unlocked, rawRes.progressMap.abrams_bookworm.unlocked);
+  assert.equal(trimmedRes.progressMap.abrams_bookworm.unlocked, true);
+  assert.equal(trimmedRes.progressMap.abrams_wallop.unlocked, rawRes.progressMap.abrams_wallop.unlocked);
+  assert.equal(trimmedRes.progressMap.abrams_wallop.unlocked, true);
+  assert.equal(trimmedRes.progressMap.abrams_unbind_parry.unlocked, true);
+  assert.equal(trimmedRes.progressMap.gen_patron_master.unlocked, true);
 });
