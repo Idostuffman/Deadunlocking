@@ -72,6 +72,12 @@
     const bootLog = document.getElementById('splashBootLog');
     if (!splash || !spinner) return;
 
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('boot') === '0') {
+      splash.classList.add('hidden');
+      return;
+    }
+
     const srcSize = DEADLOCK_SPRITE.length;
     const srcCenter = (srcSize - 1) / 2;
     const width = 54;

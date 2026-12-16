@@ -12,6 +12,7 @@ const {
   searchSteamPlayers
 } = require('./engine/api');
 const { evaluateAchievements, matchesHeroFilter } = require('./engine/evaluator');
+const { trimMatchMetadata } = require('./engine/metadata');
 const { loadState, saveState, loadCache, saveCache, nowEpochSeconds } = require('./engine/storage');
 const {
   getAppIconPath,
@@ -25,6 +26,10 @@ const OVERLAY_WIDTH = 360;
 const OVERLAY_HEIGHT = 110;
 const OVERLAY_MARGIN = 16;
 
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-http-cache');
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=128');
+
 const launchedInWatchMode = process.argv.includes('--watch-deadlock');
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
 if (!gotSingleInstanceLock) {
@@ -36,7 +41,10 @@ if (!gotSingleInstanceLock) {
 }
 
 let dashboardWindow = null;
+let hasShownBootSplash = false;
 let overlayWindow = null;
+let overlayReady = false;
+let pendingOverlayPayloads = [];
 let tray = null;
 let pollTimer = null;
 let deadlockWatchTimer = null;
@@ -64,35 +72,6 @@ function getStateFilePath() {
 
 function getCacheFilePath() {
   return path.join(app.getPath('userData'), 'deadlock-achievements-cache.json');
-}
-
-function trimMatchMetadata(meta) {
-  if (!meta || !Array.isArray(meta.players)) return null;
-  return {
-    players: meta.players.map((p) => ({
-      account_id: p.account_id,
-      player_slot: p.player_slot,
-      team: p.team,
-      hero_id: p.hero_id,
-      assists: p.assists,
-      deaths: p.deaths,
-      death_details: Array.isArray(p.death_details) ? p.death_details : [],
-      items: (p.items || []).map((i) => ({ game_time_s: i.game_time_s })),
-      stats: (p.stats || []).map((s) => ({
-        net_worth: s.net_worth,
-        boss_damage: s.boss_damage,
-        player_damage: s.player_damage,
-        player_healing: s.player_healing,
-        headshot_kills: s.headshot_kills,
-        ability_kills: s.ability_kills,
-        melee_kills: s.melee_kills
-      }))
-    })),
-    damage_matrix: meta.damage_matrix || null,
-    is_street_brawl: Boolean(
-      meta.game_mode === 4 || (Array.isArray(meta.street_brawl_rounds) && meta.street_brawl_rounds.length > 0)
-    )
-  };
 }
 
 function persistCache() {
@@ -183,6 +162,7 @@ function positionOverlayWindow() {
 }
 
 function createOverlayWindow() {
+  overlayReady = false;
   const { x, y } = getOverlayPosition(appState.settings.overlayCorner);
   overlayWindow = new BrowserWindow({
     x,
@@ -211,6 +191,23 @@ function createOverlayWindow() {
   overlayWindow.setAlwaysOnTop(true, 'screen-saver');
   overlayWindow.setIgnoreMouseEvents(true, { forward: true });
   overlayWindow.loadFile(path.join(__dirname, 'renderer', 'overlay.html'));
+  overlayWindow.webContents.once('did-finish-load', () => {
+    overlayReady = true;
+    if (!overlayWindow || overlayWindow.isDestroyed()) return;
+    if (pendingOverlayPayloads.length > 0) {
+      positionOverlayWindow();
+      overlayWindow.showInactive();
+      overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+      for (const payload of pendingOverlayPayloads) {
+        overlayWindow.webContents.send('overlay:showToast', payload);
+      }
+      pendingOverlayPayloads = [];
+    }
+  });
+  overlayWindow.on('closed', () => {
+    overlayWindow = null;
+    overlayReady = false;
+  });
 }
 
 function showDashboardWindow() {
@@ -252,13 +249,10 @@ function createDashboardWindow() {
   });
 
   dashboardWindow.setMenuBarVisibility(false);
-  dashboardWindow.loadFile(path.join(__dirname, 'renderer', 'dashboard.html'));
-
-  dashboardWindow.on('close', (event) => {
-    if (!isQuitting) {
-      event.preventDefault();
-      dashboardWindow.hide();
-    }
+  const bootParam = hasShownBootSplash ? '0' : '1';
+  hasShownBootSplash = true;
+  dashboardWindow.loadFile(path.join(__dirname, 'renderer', 'dashboard.html'), {
+    query: { boot: bootParam }
   });
 
   dashboardWindow.on('closed', () => {
@@ -275,6 +269,7 @@ function buildPublicState() {
     heroesCount: Object.keys(heroesData.byId).length,
     trackingStartedAt: appState.trackingStartedAt,
     matchCount: appState.matchCount,
+    lastSyncedAt: appState.lastSyncedAt,
     isChecking,
     scanStatus,
     updateInfo,
@@ -288,13 +283,8 @@ function setScanStatus(status) {
 }
 
 function toggleDashboardWindow() {
-  if (
-    dashboardWindow &&
-    !dashboardWindow.isDestroyed() &&
-    dashboardWindow.isVisible() &&
-    dashboardWindow.isFocused()
-  ) {
-    dashboardWindow.hide();
+  if (dashboardWindow && !dashboardWindow.isDestroyed() && dashboardWindow.isVisible()) {
+    dashboardWindow.close();
     return;
   }
   showDashboardWindow();
@@ -376,10 +366,6 @@ function broadcastState() {
 }
 
 function sendToastToOverlay(achievement) {
-  if (!overlayWindow || overlayWindow.isDestroyed()) return;
-  positionOverlayWindow();
-  overlayWindow.showInactive();
-  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
   const soundPath = String(appState.settings.customSoundPath || '').trim();
   const defaultSoundPath = path.join(__dirname, '..', 'assets', 'sounds', 'default_chime.mp3');
   const resolvedSoundPath =
@@ -389,10 +375,21 @@ function sendToastToOverlay(achievement) {
         ? defaultSoundPath
         : '';
   const customSoundUrl = resolvedSoundPath ? pathToFileURL(resolvedSoundPath).href : '';
-  overlayWindow.webContents.send('overlay:showToast', {
-    achievement,
-    customSoundUrl
-  });
+  const payload = { achievement, customSoundUrl };
+
+  if (!overlayWindow || overlayWindow.isDestroyed()) {
+    pendingOverlayPayloads.push(payload);
+    createOverlayWindow();
+    return;
+  }
+  if (!overlayReady) {
+    pendingOverlayPayloads.push(payload);
+    return;
+  }
+  positionOverlayWindow();
+  overlayWindow.showInactive();
+  overlayWindow.setAlwaysOnTop(true, 'screen-saver');
+  overlayWindow.webContents.send('overlay:showToast', payload);
 }
 
 function dispatchUnlockToasts(newlyUnlocked) {
@@ -436,6 +433,25 @@ const REPLAY_RULE_TYPES = new Set([
   'replay_ability_multi_kill'
 ]);
 
+function pruneCompletedReplayCache(matches = cachedMatches) {
+  const pendingReplayRules = achievementsList
+    .filter((a) => REPLAY_RULE_TYPES.has(a.rule?.type) && !appState.unlocks[a.id])
+    .map((a) => a.rule);
+
+  if (pendingReplayRules.length === 0) {
+    replayEventsByMatchId = {};
+    return;
+  }
+
+  const matchById = new Map(matches.map((m) => [String(m.match_id), m]));
+  for (const matchId of Object.keys(replayEventsByMatchId)) {
+    const match = matchById.get(String(matchId));
+    if (!match || !pendingReplayRules.some((rule) => matchesHeroFilter(match, rule, heroesData.byName))) {
+      delete replayEventsByMatchId[matchId];
+    }
+  }
+}
+
 function recomputeProgress(matches = cachedMatches) {
   const result = evaluateAchievements({
     achievements: achievementsList,
@@ -448,6 +464,7 @@ function recomputeProgress(matches = cachedMatches) {
   });
   appState.unlocks = result.unlocks;
   lastProgressMap = result.progressMap;
+  pruneCompletedReplayCache(matches);
   return result;
 }
 
@@ -483,7 +500,7 @@ async function fetchMetadataBatched(neededMatches, batchSize = 5) {
       batch.map(async (match) => {
         const meta = await fetchMatchMetadata(match.match_id);
         if (meta) {
-          const trimmed = trimMatchMetadata(meta);
+          const trimmed = trimMatchMetadata(meta, appState?.settings?.accountId);
           if (trimmed) {
             metadataByMatchId[match.match_id] = trimmed;
           }
@@ -626,8 +643,10 @@ function restartPollTimer() {
 
 function registerIpcHandlers() {
   ipcMain.on('overlay:idle', () => {
-    if (overlayWindow && !overlayWindow.isDestroyed()) {
-      overlayWindow.hide();
+    if (overlayWindow && !overlayWindow.isDestroyed() && pendingOverlayPayloads.length === 0) {
+      overlayWindow.close();
+      overlayWindow = null;
+      overlayReady = false;
     }
   });
 
@@ -800,9 +819,14 @@ app.whenReady().then(async () => {
   appState = loadState(getStateFilePath());
   const cache = loadCache(getCacheFilePath());
   cachedMatches = cache.matches;
-  metadataByMatchId = cache.metadataByMatchId;
+  metadataByMatchId = {};
+  for (const [mid, meta] of Object.entries(cache.metadataByMatchId || {})) {
+    const trimmed = trimMatchMetadata(meta, appState.settings.accountId);
+    if (trimmed) metadataByMatchId[mid] = trimmed;
+  }
   replayEventsByMatchId = cache.replayEventsByMatchId;
   replayQueriedMatches = new Set(cache.replayQueriedMatches);
+  persistCache();
 
   heroesData = await fetchHeroes();
   achievementsList = loadAchievementsDefinitions();
@@ -811,7 +835,6 @@ app.whenReady().then(async () => {
   registerIpcHandlers();
   applyAutostartSettings(appState.settings);
   hotkeyManager.apply(appState.settings.toggleHotkey);
-  createOverlayWindow();
   if (!launchedInWatchMode) {
     createDashboardWindow();
   }
@@ -824,6 +847,8 @@ app.whenReady().then(async () => {
     checkForNewMatches();
   }
 });
+
+app.on('window-all-closed', () => {});
 
 app.on('before-quit', () => {
   isQuitting = true;
