@@ -32,7 +32,7 @@
 
 > *New York, 1949*
 >
-> The Patrons are watching. Unfortunately, neither the Hidden King nor the Arch Mother bothers to hand out commemorative plaques when you dunk an ex-fiance or refuse to unbind your parry button.
+> The Patrons are watching. Unfortunately, neither the Hidden King nor the Archmother bothers to hand out commemorative plaques when you dunk an ex-fiance or refuse to unbind your parry button.
 >
 > This battered vacuumtube teletype fixes that. Wire in your Steam papers, keep it humming in the background while you work the lanes and let the ledger tally every questionable feat you pull off in the Cursed Apple.
 
