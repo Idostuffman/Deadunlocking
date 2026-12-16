@@ -1,14 +1,17 @@
 [
   {
     "id": "mina_pocket_5ka",
-    "title": "Night & Case",
+    "title": "Batcase",
     "description": "Get 5 or more combined Kills + Assists in a single match as Mina or Pocket.",
     "category": "Hero",
     "icon": "NC",
     "heroIcon": "Mina",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Mina", "Pocket"],
+      "heroNames": [
+        "Mina",
+        "Pocket"
+      ],
       "minKillsPlusAssists": 5
     }
   },
@@ -21,7 +24,9 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "stat": "kills",
       "target": 25
     }
@@ -35,7 +40,9 @@
     "heroIcon": "Pocket",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Pocket"],
+      "heroNames": [
+        "Pocket"
+      ],
       "stat": "kills",
       "target": 25
     }
@@ -66,43 +73,48 @@
   {
     "id": "mina_love_hurts",
     "title": "Love Hurts",
-    "description": "Trigger Love Bites on every enemy in a single match.",
+    "description": "Earn at least 10 assists as Mina in one match.",
     "category": "Hero",
     "icon": "LH",
     "heroIcon": "Mina",
     "rule": {
-      "type": "ability_hit_all_enemies",
-      "heroNames": ["Mina"],
-      "abilityClassName": "ability_vampirebat_lovebites"
+      "type": "single_match",
+      "heroNames": [
+        "Mina"
+      ],
+      "minAssists": 10
     }
   },
   {
     "id": "mina_bite_me",
     "title": "Bite Me",
-    "description": "Kill an enemy hero shortly after triggering Love Bites on them.",
+    "description": "Deal at least 4,000 total damage to enemy heroes as Mina in one match.",
     "category": "Hero",
     "icon": "BI",
     "heroIcon": "Mina",
     "rule": {
-      "type": "replay_kill_after_ability",
-      "heroNames": ["Mina"],
-      "abilityId": 1233782561,
-      "windowTicks": 640
+      "type": "single_match_meta_stat",
+      "heroNames": [
+        "Mina"
+      ],
+      "stat": "player_damage",
+      "target": 4000
     }
   },
   {
     "id": "mina_nox_nostra_4",
     "title": "My darlings did good",
-    "description": "Hit 4 enemy heroes with one Nox Nostra.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Nox Nostra in one match.",
     "category": "Hero",
     "icon": "MD",
     "heroIcon": "Mina",
     "rule": {
-      "type": "replay_ability_multi_hit",
-      "heroNames": ["Mina"],
-      "abilityId": 3379486147,
-      "minTargets": 4,
-      "windowTicks": 512
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mina"
+      ],
+      "abilityClassName": "ability_vampirebat_batswarm",
+      "target": 1500
     }
   },
   {
@@ -114,7 +126,9 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "minKills": 5
     }
   },
@@ -127,7 +141,9 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -141,7 +157,9 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "minKills": 3,
       "minAssists": 5
     }
@@ -155,22 +173,27 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "replay_ability_kill",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "abilityId": 193508101
     }
   },
   {
     "id": "mina_royal_treatment",
     "title": "Royal Treatment",
-    "description": "Win a match without dying.",
+    "description": "Win as Mina after getting at least one kill with Rake and earning five assists in the same match.",
     "category": "Hero",
     "icon": "RT",
     "heroIcon": "Mina",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Mina"],
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Mina"
+      ],
+      "abilityId": 193508101,
       "winOnly": true,
-      "maxDeaths": 0
+      "minAssists": 5
     }
   },
   {
@@ -182,8 +205,12 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Mina"],
-      "targetHeroNames": ["Pocket"],
+      "heroNames": [
+        "Mina"
+      ],
+      "targetHeroNames": [
+        "Pocket"
+      ],
       "target": 5
     }
   },
@@ -196,8 +223,12 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "mutual_kill_hero",
-      "heroNames": ["Mina"],
-      "targetHeroNames": ["Pocket"]
+      "heroNames": [
+        "Mina"
+      ],
+      "targetHeroNames": [
+        "Pocket"
+      ]
     }
   },
   {
@@ -209,8 +240,12 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "killed_by_hero",
-      "heroNames": ["Mina"],
-      "killerHeroNames": ["Infernus"],
+      "heroNames": [
+        "Mina"
+      ],
+      "killerHeroNames": [
+        "Infernus"
+      ],
       "target": 1
     }
   },
@@ -223,8 +258,12 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Mina"],
-      "targetHeroNames": ["Infernus"],
+      "heroNames": [
+        "Mina"
+      ],
+      "targetHeroNames": [
+        "Infernus"
+      ],
       "target": 1
     }
   },
@@ -237,8 +276,12 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "with_ally_hero",
-      "heroNames": ["Mina"],
-      "allyHeroNames": ["Lady Geist"],
+      "heroNames": [
+        "Mina"
+      ],
+      "allyHeroNames": [
+        "Lady Geist"
+      ],
       "minAssists": 10
     }
   },
@@ -251,7 +294,9 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "stat": "wins",
       "target": 100
     }
@@ -265,7 +310,9 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "stat": "net_worth",
       "target": 100000
     }
@@ -279,37 +326,44 @@
     "heroIcon": "Mina",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "target": 5
     }
   },
   {
     "id": "mina_expensive_mistake",
     "title": "A Very Expensive Mistake",
-    "description": "Die to Pocket 5 times as Mina.",
+    "description": "As Mina, eliminate a Pocket player after a Pocket player has eliminated you earlier in the same match.",
     "category": "Hero",
     "icon": "EM",
     "heroIcon": "Mina",
     "hidden": true,
     "rule": {
-      "type": "killed_by_hero",
-      "heroNames": ["Mina"],
-      "killerHeroNames": ["Pocket"],
-      "target": 5
+      "type": "revenge_after_death",
+      "heroNames": [
+        "Mina"
+      ],
+      "targetHeroNames": [
+        "Pocket"
+      ]
     }
   },
   {
     "id": "abrams_badge_of_honor",
     "title": "Badge of Honor",
-    "description": "Get 10 kills while playing Abrams.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Seismic Impact in one match.",
     "category": "Hero",
     "icon": "BH",
     "heroIcon": "Abrams",
     "rule": {
-      "type": "cumulative",
-      "heroNames": ["Abrams"],
-      "stat": "kills",
-      "target": 10
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Abrams"
+      ],
+      "abilityClassName": "citadel_ability_bull_leap",
+      "target": 1500
     }
   },
   {
@@ -321,7 +375,9 @@
     "heroIcon": "Apollo",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Apollo"],
+      "heroNames": [
+        "Apollo"
+      ],
       "winOnly": true,
       "maxDeaths": 0
     }
@@ -335,36 +391,46 @@
     "heroIcon": "Apollo",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Apollo"],
-      "targetHeroNames": ["Graves"],
+      "heroNames": [
+        "Apollo"
+      ],
+      "targetHeroNames": [
+        "Graves"
+      ],
       "target": 5
     }
   },
   {
     "id": "billy_bad_to_bone",
     "title": "Bad to the Bone",
-    "description": "Get 10 kills in one match.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Rising Ram in one match.",
     "category": "Hero",
     "icon": "BB",
     "heroIcon": "Billy",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Billy"],
-      "minKills": 10
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Billy"
+      ],
+      "abilityClassName": "ability_punkgoat_goatflip",
+      "target": 1500
     }
   },
   {
     "id": "billy_no_strings",
     "title": "No Strings Attached",
-    "description": "Win a match without dying.",
+    "description": "Win as Billy after hitting at least three enemy heroes with Chain Gang in the match.",
     "category": "Hero",
     "icon": "NS",
     "heroIcon": "Billy",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Billy"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Billy"
+      ],
+      "abilityClassName": "ability_punkgoat_tether",
+      "minTargets": 3,
+      "winOnly": true
     }
   },
   {
@@ -376,8 +442,12 @@
     "heroIcon": "Calico",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Calico"],
-      "targetHeroNames": ["Graves"],
+      "heroNames": [
+        "Calico"
+      ],
+      "targetHeroNames": [
+        "Graves"
+      ],
       "target": 1
     }
   },
@@ -390,7 +460,9 @@
     "heroIcon": "Celeste",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Celeste"],
+      "heroNames": [
+        "Celeste"
+      ],
       "minKills": 5
     }
   },
@@ -403,7 +475,9 @@
     "heroIcon": "Deadman Danny",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Deadman Danny"],
+      "heroNames": [
+        "Deadman Danny"
+      ],
       "winOnly": true,
       "maxDeaths": 0
     }
@@ -411,42 +485,34 @@
   {
     "id": "dynamo_helping_hand",
     "title": "A Helping Hand",
-    "description": "Get 15 assists in one match.",
+    "description": "Restore at least 1,000 health to allies with Rejuvenating Aurora in one match.",
     "category": "Hero",
     "icon": "HH",
     "heroIcon": "Dynamo",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Dynamo"],
-      "minAssists": 15
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "Dynamo"
+      ],
+      "abilityClassName": "citadel_ability_nikuman",
+      "target": 1000,
+      "healTarget": "ally"
     }
   },
   {
     "id": "holliday_wanted",
     "title": "Wanted Dead or Alive",
-    "description": "Get 10 kills in one match.",
+    "description": "Get three hero eliminations credited to Crackshot in one match.",
     "category": "Hero",
     "icon": "WD",
     "heroIcon": "Holliday",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Holliday"],
-      "minKills": 10
-    }
-  },
-  {
-    "id": "holliday_family_name",
-    "title": "The Family Name",
-    "description": "Win a match alongside Grey Talon.",
-    "category": "Hero",
-    "icon": "FN",
-    "heroIcon": "Holliday",
-    "rule": {
-      "type": "with_ally_hero",
-      "heroNames": ["Holliday"],
-      "allyHeroNames": ["Grey Talon"],
-      "winOnly": true,
-      "minAssists": 0
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Holliday"
+      ],
+      "abilityId": 4179229681,
+      "minKills": 3
     }
   },
   {
@@ -458,8 +524,12 @@
     "heroIcon": "Infernus",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Infernus"],
-      "targetHeroNames": ["Mina"],
+      "heroNames": [
+        "Infernus"
+      ],
+      "targetHeroNames": [
+        "Mina"
+      ],
       "target": 5
     }
   },
@@ -472,7 +542,9 @@
     "heroIcon": "Infernus",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Infernus"],
+      "heroNames": [
+        "Infernus"
+      ],
       "winOnly": true,
       "minKills": 10
     }
@@ -486,7 +558,9 @@
     "heroIcon": "Lady Geist",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Lady Geist"],
+      "heroNames": [
+        "Lady Geist"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -500,7 +574,9 @@
     "heroIcon": "McGinnis",
     "rule": {
       "type": "most_team_stat",
-      "heroNames": ["McGinnis"],
+      "heroNames": [
+        "McGinnis"
+      ],
       "stat": "boss_damage",
       "winOnly": true
     }
@@ -514,7 +590,9 @@
     "heroIcon": "Mirage",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Mirage"],
+      "heroNames": [
+        "Mirage"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -528,7 +606,9 @@
     "heroIcon": "Mo & Krill",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Mo & Krill"],
+      "heroNames": [
+        "Mo & Krill"
+      ],
       "stat": "assists",
       "target": 15
     }
@@ -542,7 +622,9 @@
     "heroIcon": "Nurse Harrow",
     "rule": {
       "type": "cumulative_meta_stat",
-      "heroNames": ["Nurse Harrow"],
+      "heroNames": [
+        "Nurse Harrow"
+      ],
       "stat": "player_healing",
       "target": 10000
     }
@@ -550,15 +632,17 @@
   {
     "id": "harrow_no_second_opinion",
     "title": "No Second Opinion",
-    "description": "Win a match without dying.",
+    "description": "Win as Nurse Harrow after hitting all six different enemy heroes with Lurking Terrors at least once during the match.",
     "category": "Hero",
     "icon": "SO",
     "heroIcon": "Nurse Harrow",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Nurse Harrow"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Nurse Harrow"
+      ],
+      "abilityClassName": "ability_nurse_fear",
+      "winOnly": true
     }
   },
   {
@@ -570,7 +654,9 @@
     "heroIcon": "Paige",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Paige"],
+      "heroNames": [
+        "Paige"
+      ],
       "winOnly": true,
       "minAssists": 10
     }
@@ -584,7 +670,9 @@
     "heroIcon": "Paradox",
     "rule": {
       "type": "repeat_kill_window",
-      "heroNames": ["Paradox"],
+      "heroNames": [
+        "Paradox"
+      ],
       "target": 2,
       "windowSec": 60
     }
@@ -598,22 +686,29 @@
     "heroIcon": "Pocket",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Pocket"],
-      "targetHeroNames": ["Mina"],
+      "heroNames": [
+        "Pocket"
+      ],
+      "targetHeroNames": [
+        "Mina"
+      ],
       "target": 5
     }
   },
   {
     "id": "ratking_king_sewers",
     "title": "King of the Sewers",
-    "description": "Get 10 kills in one match.",
+    "description": "Get five hero kills with Rat Swarm in one match.",
     "category": "Hero",
     "icon": "KS",
     "heroIcon": "Rat King",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Rat King"],
-      "minKills": 10
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Rat King"
+      ],
+      "abilityId": 3681399397,
+      "minKills": 5
     }
   },
   {
@@ -625,8 +720,12 @@
     "heroIcon": "Rat King",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Rat King"],
-      "targetHeroNames": ["Mo & Krill"],
+      "heroNames": [
+        "Rat King"
+      ],
+      "targetHeroNames": [
+        "Mo & Krill"
+      ],
       "target": 5
     }
   },
@@ -639,7 +738,9 @@
     "heroIcon": "Rem",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Rem"],
+      "heroNames": [
+        "Rem"
+      ],
       "stat": "assists",
       "target": 10
     }
@@ -647,15 +748,16 @@
   {
     "id": "rem_nap_time",
     "title": "Nap Time",
-    "description": "Win a match without dying.",
+    "description": "Finish a match as Rem with at least 15 assists.",
     "category": "Hero",
     "icon": "NT",
     "heroIcon": "Rem",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Rem"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "heroNames": [
+        "Rem"
+      ],
+      "minAssists": 15
     }
   },
   {
@@ -667,7 +769,9 @@
     "heroIcon": "Seven",
     "rule": {
       "type": "repeat_kill_window",
-      "heroNames": ["Seven"],
+      "heroNames": [
+        "Seven"
+      ],
       "target": 2,
       "windowSec": 30
     }
@@ -681,7 +785,9 @@
     "heroIcon": "Silver",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Silver"],
+      "heroNames": [
+        "Silver"
+      ],
       "winOnly": true,
       "minAssists": 10
     }
@@ -689,56 +795,67 @@
   {
     "id": "solomon_strategist",
     "title": "The Strategist",
-    "description": "Get 15 assists in one match.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Setup Bishop in one match.",
     "category": "Hero",
     "icon": "ST",
     "heroIcon": "Solomon",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Solomon"],
-      "minAssists": 15
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Solomon"
+      ],
+      "abilityClassName": "ability_chessmaster_throwbishop",
+      "target": 1500
     }
   },
   {
     "id": "solomon_kings_gambit",
     "title": "A King's Gambit",
-    "description": "Win a match after being behind by 10,000 souls.",
+    "description": "Win as Solomon after dealing at least 1,500 damage to enemy heroes with Develop Queen.",
     "category": "Hero",
     "icon": "KG",
     "heroIcon": "Solomon",
     "rule": {
-      "type": "comeback_souls",
-      "heroNames": ["Solomon"],
-      "deficit": 10000,
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Solomon"
+      ],
+      "abilityClassName": "ability_chessmaster_queen",
+      "target": 1500,
       "winOnly": true
     }
   },
   {
     "id": "venator_judgement_day",
     "title": "Judgement Day",
-    "description": "Win a match without dying.",
+    "description": "Win as Venator after getting three kills with Gutshot in the match.",
     "category": "Hero",
     "icon": "JD",
     "heroIcon": "Venator",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Venator"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Venator"
+      ],
+      "abilityId": 1764146857,
+      "minKills": 3,
+      "winOnly": true
     }
   },
   {
     "id": "vindicta_deadeye",
     "title": "Deadeye",
-    "description": "Get 5 headshot kills in one match.",
+    "description": "Secure at least 5 enemy-hero eliminations with Assassinate as Vindicta in one match.",
     "category": "Hero",
     "icon": "DE",
     "heroIcon": "Vindicta",
     "rule": {
-      "type": "single_match_meta_stat",
-      "heroNames": ["Vindicta"],
-      "stat": "headshot_kills",
-      "target": 5
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Vindicta"
+      ],
+      "abilityId": 775377419,
+      "minKills": 5
     }
   },
   {
@@ -750,7 +867,9 @@
     "heroIcon": "Wraith",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Wraith"],
+      "heroNames": [
+        "Wraith"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -764,7 +883,9 @@
     "heroIcon": "Yamato",
     "rule": {
       "type": "repeat_kill_window",
-      "heroNames": ["Yamato"],
+      "heroNames": [
+        "Yamato"
+      ],
       "target": 3
     }
   },
@@ -795,12 +916,12 @@
   {
     "id": "gen_wingman",
     "title": "The Wingman",
-    "description": "Get 10 assists in a single match.",
+    "description": "Earn at least one assist on takedowns by four different teammates in a single match.",
     "category": "Teamwork",
     "icon": "WM",
     "rule": {
       "type": "single_match",
-      "minAssists": 10
+      "minAssists": 4
     }
   },
   {
@@ -909,27 +1030,16 @@
     }
   },
   {
-    "id": "gen_touch_grass",
-    "title": "Touch Grass",
-    "description": "Spend 80 minutes in a single match.",
-    "category": "Secret",
-    "icon": "TG",
-    "hidden": true,
-    "rule": {
-      "type": "single_match",
-      "minDurationSec": 4800
-    }
-  },
-  {
     "id": "gen_respect_elders",
     "title": "Respect the Elders",
-    "description": "Get killed by the same enemy 5 times in one match.",
+    "description": "In one match, get three revenge kills: eliminate any enemy hero within 60 seconds after one of your allies is eliminated.",
     "category": "Secret",
     "icon": "RE",
     "hidden": true,
     "rule": {
-      "type": "repeat_death_by_same_enemy",
-      "target": 5
+      "type": "revenge_ally_kills",
+      "target": 3,
+      "windowSec": 60
     }
   },
   {
@@ -944,18 +1054,6 @@
     }
   },
   {
-    "id": "gen_cheapskate",
-    "title": "Cheapskate",
-    "description": "Win a match after purchasing no items.",
-    "category": "Secret",
-    "icon": "CS",
-    "hidden": true,
-    "rule": {
-      "type": "no_items_bought",
-      "winOnly": true
-    }
-  },
-  {
     "id": "graves_necromancy_101",
     "title": "Necromancy 101",
     "description": "Get 10 kills and 10 assists in a single match.",
@@ -964,7 +1062,9 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Graves"],
+      "heroNames": [
+        "Graves"
+      ],
       "minKills": 10,
       "minAssists": 10
     }
@@ -978,8 +1078,12 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "kill_hero",
-      "heroNames": ["Graves"],
-      "targetHeroNames": ["Apollo"],
+      "heroNames": [
+        "Graves"
+      ],
+      "targetHeroNames": [
+        "Apollo"
+      ],
       "target": 5
     }
   },
@@ -992,8 +1096,12 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "kill_hero_single_match",
-      "heroNames": ["Graves"],
-      "targetHeroNames": ["Apollo"],
+      "heroNames": [
+        "Graves"
+      ],
+      "targetHeroNames": [
+        "Apollo"
+      ],
       "target": 1,
       "maxDeaths": 0
     }
@@ -1007,22 +1115,32 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "kill_all_heroes_single_match",
-      "heroNames": ["Graves"],
-      "targetHeroNames": ["Apollo", "Mina", "Pocket"]
+      "heroNames": [
+        "Graves"
+      ],
+      "targetHeroNames": [
+        "Apollo",
+        "Mina",
+        "Pocket"
+      ]
     }
   },
   {
     "id": "graves_mentor_proud",
     "title": "The Mentor Will Be Proud",
-    "description": "Win a match with Graves while never dying.",
+    "description": "Win as Graves after dealing at least 1,500 damage with Grasping Hands and earning at least five assists.",
     "category": "Hero",
     "icon": "MP",
     "heroIcon": "Graves",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Graves"],
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Graves"
+      ],
+      "abilityClassName": "ability_necro_zombiewall",
+      "target": 1500,
       "winOnly": true,
-      "maxDeaths": 0
+      "minAssists": 5
     }
   },
   {
@@ -1034,7 +1152,9 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Graves"],
+      "heroNames": [
+        "Graves"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -1048,7 +1168,9 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "cumulative_meta_stat",
-      "heroNames": ["Graves"],
+      "heroNames": [
+        "Graves"
+      ],
       "stat": "ability_kills",
       "target": 50
     }
@@ -1062,7 +1184,9 @@
     "heroIcon": "Graves",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Graves"],
+      "heroNames": [
+        "Graves"
+      ],
       "winOnly": true,
       "minKills": 10,
       "minAssists": 10
@@ -1077,7 +1201,9 @@
     "heroIcon": "Ivy",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Ivy"],
+      "heroNames": [
+        "Ivy"
+      ],
       "stat": "assists",
       "target": 10
     }
@@ -1091,7 +1217,9 @@
     "heroIcon": "Ivy",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Ivy"],
+      "heroNames": [
+        "Ivy"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -1105,34 +1233,41 @@
     "heroIcon": "Ivy",
     "rule": {
       "type": "more_assists_than_kills",
-      "heroNames": ["Ivy"],
+      "heroNames": [
+        "Ivy"
+      ],
       "winOnly": true
     }
   },
   {
     "id": "ivy_carlos_proud",
     "title": "Carlos Would Be Proud",
-    "description": "Win a match without dying as Ivy.",
+    "description": "Win as Ivy after dealing at least 1,500 damage to enemy heroes with Entangling Thorns.",
     "category": "Hero",
     "icon": "CP",
     "heroIcon": "Ivy",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Ivy"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Ivy"
+      ],
+      "abilityClassName": "citadel_ability_tengu_urn",
+      "target": 1500,
+      "winOnly": true
     }
   },
   {
     "id": "ivy_no_more_nice",
     "title": "No More Nice Gargoyle",
-    "description": "Kill an enemy 5 times in one match.",
+    "description": "Get five kills as Ivy in one match, with each kill against a different enemy hero.",
     "category": "Hero",
     "icon": "NG",
     "heroIcon": "Ivy",
     "rule": {
-      "type": "repeat_kill_window",
-      "heroNames": ["Ivy"],
+      "type": "kill_distinct_heroes",
+      "heroNames": [
+        "Ivy"
+      ],
       "target": 5
     }
   },
@@ -1145,7 +1280,9 @@
     "heroIcon": "Ivy",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Ivy"],
+      "heroNames": [
+        "Ivy"
+      ],
       "winOnly": true,
       "minAssists": 15
     }
@@ -1159,7 +1296,9 @@
     "heroIcon": "Ivy",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Ivy"],
+      "heroNames": [
+        "Ivy"
+      ],
       "stat": "kills",
       "target": 100
     }
@@ -1173,22 +1312,26 @@
     "heroIcon": "Apollo",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Apollo"],
+      "heroNames": [
+        "Apollo"
+      ],
       "minAssists": 10
     }
   },
   {
     "id": "apollo_extra_credit",
     "title": "Extra Credit",
-    "description": "Win a match after getting 10 kills.",
+    "description": "Win a match as Apollo after recording at least 10 hero kills.",
     "category": "Hero",
     "icon": "EC",
     "heroIcon": "Apollo",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Apollo"],
-      "winOnly": true,
-      "minKills": 10
+      "heroNames": [
+        "Apollo"
+      ],
+      "minKills": 10,
+      "winOnly": true
     }
   },
   {
@@ -1200,7 +1343,9 @@
     "heroIcon": "Bebop",
     "rule": {
       "type": "cumulative_meta_stat",
-      "heroNames": ["Bebop"],
+      "heroNames": [
+        "Bebop"
+      ],
       "stat": "boss_damage",
       "target": 10000
     }
@@ -1214,7 +1359,9 @@
     "heroIcon": "Billy",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Billy"],
+      "heroNames": [
+        "Billy"
+      ],
       "stat": "melee_kills",
       "target": 5
     }
@@ -1228,7 +1375,9 @@
     "heroIcon": "Calico",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Calico"],
+      "heroNames": [
+        "Calico"
+      ],
       "stat": "assists",
       "target": 10
     }
@@ -1242,7 +1391,9 @@
     "heroIcon": "Celeste",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Celeste"],
+      "heroNames": [
+        "Celeste"
+      ],
       "minAssists": 15
     }
   },
@@ -1255,7 +1406,9 @@
     "heroIcon": "Celeste",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Celeste"],
+      "heroNames": [
+        "Celeste"
+      ],
       "target": 3,
       "windowSec": 30
     }
@@ -1263,13 +1416,15 @@
   {
     "id": "danny_fast_lane",
     "title": "Fast Lane",
-    "description": "Get 3 kills within one minute.",
+    "description": "Get three hero kills within 60 seconds.",
     "category": "Hero",
     "icon": "FL",
     "heroIcon": "Deadman Danny",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Deadman Danny"],
+      "heroNames": [
+        "Deadman Danny"
+      ],
       "target": 3,
       "windowSec": 60
     }
@@ -1283,7 +1438,9 @@
     "heroIcon": "Haze",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Haze"],
+      "heroNames": [
+        "Haze"
+      ],
       "minKills": 5,
       "maxDeaths": 0
     }
@@ -1291,15 +1448,17 @@
   {
     "id": "holliday_high_noon",
     "title": "High Noon",
-    "description": "Get 3 kills within 10 seconds.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Powder Keg in one match.",
     "category": "Hero",
     "icon": "HN",
     "heroIcon": "Holliday",
     "rule": {
-      "type": "multikill_window",
-      "heroNames": ["Holliday"],
-      "target": 3,
-      "windowSec": 10
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Holliday"
+      ],
+      "abilityClassName": "ability_explosive_barrel",
+      "target": 1500
     }
   },
   {
@@ -1311,36 +1470,42 @@
     "heroIcon": "Holliday",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Holliday"],
+      "heroNames": [
+        "Holliday"
+      ],
       "target": 5
     }
   },
   {
     "id": "infernus_hot_streak",
     "title": "Hot Streak",
-    "description": "Get 3 kills without dying.",
+    "description": "Get three hero kills without dying between them in one match.",
     "category": "Hero",
     "icon": "HS",
     "heroIcon": "Infernus",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Infernus"],
-      "minKills": 3,
-      "maxDeaths": 0
+      "type": "kill_streak_single_match",
+      "heroNames": [
+        "Infernus"
+      ],
+      "target": 3
     }
   },
   {
     "id": "kelvin_sub_zero",
     "title": "Sub-Zero",
-    "description": "Win a match without dying.",
+    "description": "Win as Kelvin after dealing at least 2,500 damage to enemy heroes with Arctic Beam in the match.",
     "category": "Hero",
     "icon": "SZ",
     "heroIcon": "Kelvin",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Kelvin"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Kelvin"
+      ],
+      "abilityClassName": "ability_icebeam",
+      "target": 2500,
+      "winOnly": true
     }
   },
   {
@@ -1352,7 +1517,9 @@
     "heroIcon": "Lady Geist",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Lady Geist"],
+      "heroNames": [
+        "Lady Geist"
+      ],
       "minAssists": 10
     }
   },
@@ -1365,21 +1532,25 @@
     "heroIcon": "Lash",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Lash"],
+      "heroNames": [
+        "Lash"
+      ],
       "minKills": 15
     }
   },
   {
     "id": "mirage_wanderers_fortune",
     "title": "Wanderer's Fortune",
-    "description": "Win a match after being behind by 10,000 souls.",
+    "description": "Win as Mirage after denying at least 10 soul orbs in the match.",
     "category": "Hero",
     "icon": "WF",
     "heroIcon": "Mirage",
     "rule": {
-      "type": "comeback_souls",
-      "heroNames": ["Mirage"],
-      "deficit": 10000,
+      "type": "single_match",
+      "heroNames": [
+        "Mirage"
+      ],
+      "minDenies": 10,
       "winOnly": true
     }
   },
@@ -1392,7 +1563,9 @@
     "heroIcon": "Nurse Harrow",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Nurse Harrow"],
+      "heroNames": [
+        "Nurse Harrow"
+      ],
       "minAssists": 15
     }
   },
@@ -1405,7 +1578,9 @@
     "heroIcon": "Paige",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Paige"],
+      "heroNames": [
+        "Paige"
+      ],
       "target": 3,
       "windowSec": 30
     }
@@ -1419,7 +1594,9 @@
     "heroIcon": "Paige",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Paige"],
+      "heroNames": [
+        "Paige"
+      ],
       "stat": "wins",
       "target": 10
     }
@@ -1433,7 +1610,9 @@
     "heroIcon": "Paradox",
     "rule": {
       "type": "repeat_kill_window",
-      "heroNames": ["Paradox"],
+      "heroNames": [
+        "Paradox"
+      ],
       "target": 3
     }
   },
@@ -1446,7 +1625,9 @@
     "heroIcon": "Rat King",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Rat King"],
+      "heroNames": [
+        "Rat King"
+      ],
       "minAssists": 5
     }
   },
@@ -1459,23 +1640,27 @@
     "heroIcon": "Rat King",
     "rule": {
       "type": "cumulative",
-      "heroNames": ["Rat King"],
+      "heroNames": [
+        "Rat King"
+      ],
       "stat": "wins",
       "target": 10
     }
   },
   {
     "id": "seven_high_voltage",
-    "title": "High Voltage",
-    "description": "Get 3 kills within 10 seconds.",
+    "title": "Storm Warning",
+    "description": "Deal at least 1,500 damage to enemy heroes with Storm Cloud in one match.",
     "category": "Hero",
     "icon": "HV",
     "heroIcon": "Seven",
     "rule": {
-      "type": "multikill_window",
-      "heroNames": ["Seven"],
-      "target": 3,
-      "windowSec": 10
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Seven"
+      ],
+      "abilityClassName": "citadel_ability_storm_cloud",
+      "target": 1500
     }
   },
   {
@@ -1487,7 +1672,9 @@
     "heroIcon": "Shiv",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Shiv"],
+      "heroNames": [
+        "Shiv"
+      ],
       "minKills": 5,
       "maxDeaths": 0
     }
@@ -1501,49 +1688,58 @@
     "heroIcon": "Solomon",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Solomon"],
+      "heroNames": [
+        "Solomon"
+      ],
       "minKills": 3,
       "maxDeaths": 0
     }
   },
   {
     "id": "solomon_royal_flush",
-    "title": "Royal Flush",
-    "description": "Win 5 matches in a row.",
+    "title": "Five Crowns in a Row",
+    "description": "Win five matches in a row.",
     "category": "Hero",
     "icon": "RF",
     "heroIcon": "Solomon",
     "rule": {
       "type": "win_streak",
-      "heroNames": ["Solomon"],
+      "heroNames": [
+        "Solomon"
+      ],
       "target": 5
     }
   },
   {
     "id": "doorman_five_star",
     "title": "Five-Star Service",
-    "description": "Get 15 assists in one match.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Hotel Guest in one match.",
     "category": "Hero",
     "icon": "FS",
     "heroIcon": "The Doorman",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["The Doorman"],
-      "minAssists": 15
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "The Doorman"
+      ],
+      "abilityClassName": "ability_doorman_hotel",
+      "target": 1500
     }
   },
   {
     "id": "venator_final_verdict",
     "title": "Final Verdict",
-    "description": "Get 3 kills within 10 seconds.",
+    "description": "Deal at least 4,000 total damage to enemy heroes as Venator in one match.",
     "category": "Hero",
     "icon": "FV",
     "heroIcon": "Venator",
     "rule": {
-      "type": "multikill_window",
-      "heroNames": ["Venator"],
-      "target": 3,
-      "windowSec": 10
+      "type": "single_match_meta_stat",
+      "heroNames": [
+        "Venator"
+      ],
+      "stat": "player_damage",
+      "target": 4000
     }
   },
   {
@@ -1555,22 +1751,27 @@
     "heroIcon": "Victor",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Victor"],
+      "heroNames": [
+        "Victor"
+      ],
       "minAssists": 5
     }
   },
   {
     "id": "victor_unbreakable_will",
     "title": "Unbreakable Will",
-    "description": "Win a match without dying.",
+    "description": "Win as Victor after dealing at least 1,500 damage to enemy heroes with Shocking Reanimation.",
     "category": "Hero",
     "icon": "UW",
     "heroIcon": "Victor",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Victor"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Victor"
+      ],
+      "abilityClassName": "ability_frank_revive",
+      "target": 1500,
+      "winOnly": true
     }
   },
   {
@@ -1582,7 +1783,9 @@
     "heroIcon": "Vyper",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Vyper"],
+      "heroNames": [
+        "Vyper"
+      ],
       "minKills": 5,
       "maxDeaths": 0
     }
@@ -1590,15 +1793,18 @@
   {
     "id": "warden_order_restored",
     "title": "Order Restored",
-    "description": "Win a match without dying.",
+    "description": "Win as Warden after dealing at least 1,500 damage to enemy heroes with Last Stand.",
     "category": "Hero",
     "icon": "OR",
     "heroIcon": "Warden",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Warden"],
-      "winOnly": true,
-      "maxDeaths": 0
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Warden"
+      ],
+      "abilityClassName": "ability_warden_riot_protocol",
+      "target": 1500,
+      "winOnly": true
     }
   },
   {
@@ -1610,7 +1816,9 @@
     "heroIcon": "Warden",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Warden"],
+      "heroNames": [
+        "Warden"
+      ],
       "target": 5
     }
   },
@@ -1623,7 +1831,9 @@
     "heroIcon": "Wraith",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Wraith"],
+      "heroNames": [
+        "Wraith"
+      ],
       "target": 3,
       "windowSec": 10
     }
@@ -1637,7 +1847,9 @@
     "heroIcon": "Wraith",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Wraith"],
+      "heroNames": [
+        "Wraith"
+      ],
       "winOnly": true,
       "minKills": 15
     }
@@ -1645,15 +1857,19 @@
   {
     "id": "yamato_unbreakable_resolve",
     "title": "Unbreakable Resolve",
-    "description": "Win a match without dying.",
+    "description": "Win as Yamato after securing at least one kill with Power Slash and hitting three enemy heroes with Crimson Slash in the same match.",
     "category": "Hero",
     "icon": "UR",
     "heroIcon": "Yamato",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Yamato"],
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Yamato"
+      ],
+      "abilityId": 3255651252,
       "winOnly": true,
-      "maxDeaths": 0
+      "requireAbilityHitClassName": "citadel_ability_healing_slash",
+      "requireAbilityHitMinTargets": 3
     }
   },
   {
@@ -1665,7 +1881,9 @@
     "heroIcon": "Yamato",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Yamato"],
+      "heroNames": [
+        "Yamato"
+      ],
       "stat": "ability_kills",
       "target": 3
     }
@@ -1680,8 +1898,12 @@
     "hidden": true,
     "rule": {
       "type": "with_ally_hero",
-      "heroNames": ["Graves"],
-      "allyHeroNames": ["Apollo"],
+      "heroNames": [
+        "Graves"
+      ],
+      "allyHeroNames": [
+        "Apollo"
+      ],
       "winOnly": true,
       "minAssists": 0
     }
@@ -1696,8 +1918,12 @@
     "hidden": true,
     "rule": {
       "type": "kill_hero_single_match",
-      "heroNames": ["Mina"],
-      "targetHeroNames": ["Pocket"],
+      "heroNames": [
+        "Mina"
+      ],
+      "targetHeroNames": [
+        "Pocket"
+      ],
       "target": 5,
       "maxDeaths": 0
     }
@@ -1712,8 +1938,12 @@
     "hidden": true,
     "rule": {
       "type": "kill_hero_single_match",
-      "heroNames": ["Mina"],
-      "targetHeroNames": ["Pocket"],
+      "heroNames": [
+        "Mina"
+      ],
+      "targetHeroNames": [
+        "Pocket"
+      ],
       "target": 1,
       "winOnly": true,
       "maxDeaths": 0
@@ -1729,7 +1959,9 @@
     "hidden": true,
     "rule": {
       "type": "single_match",
-      "heroNames": ["Ivy"],
+      "heroNames": [
+        "Ivy"
+      ],
       "minAssists": 20,
       "maxDeaths": 0
     }
@@ -1744,7 +1976,9 @@
     "hidden": true,
     "rule": {
       "type": "single_match",
-      "heroNames": ["Mina"],
+      "heroNames": [
+        "Mina"
+      ],
       "minKills": 20,
       "maxDeaths": 0
     }
@@ -1758,7 +1992,9 @@
     "heroIcon": "Abrams",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Abrams"],
+      "heroNames": [
+        "Abrams"
+      ],
       "stat": "melee_kills",
       "target": 10
     }
@@ -1772,7 +2008,9 @@
     "heroIcon": "Abrams",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Abrams"],
+      "heroNames": [
+        "Abrams"
+      ],
       "winOnly": true,
       "minKills": 12,
       "maxDeaths": 0
@@ -1787,7 +2025,9 @@
     "heroIcon": "Bebop",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Bebop"],
+      "heroNames": [
+        "Bebop"
+      ],
       "stat": "ability_kills",
       "target": 8
     }
@@ -1795,15 +2035,17 @@
   {
     "id": "bebop_bomb_squad",
     "title": "Bomb Squad",
-    "description": "Get 3 kills within 10 seconds.",
+    "description": "Deal at least 1,500 damage to enemy heroes with Exploding Uppercut in one match.",
     "category": "Hero",
     "icon": "BS",
     "heroIcon": "Bebop",
     "rule": {
-      "type": "multikill_window",
-      "heroNames": ["Bebop"],
-      "target": 3,
-      "windowSec": 10
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Bebop"
+      ],
+      "abilityClassName": "citadel_ability_uppercut",
+      "target": 1500
     }
   },
   {
@@ -1815,7 +2057,9 @@
     "heroIcon": "Dynamo",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Dynamo"],
+      "heroNames": [
+        "Dynamo"
+      ],
       "winOnly": true,
       "minAssists": 20,
       "maxDeaths": 2
@@ -1830,7 +2074,9 @@
     "heroIcon": "Dynamo",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Dynamo"],
+      "heroNames": [
+        "Dynamo"
+      ],
       "stat": "player_healing",
       "target": 12000
     }
@@ -1844,7 +2090,9 @@
     "heroIcon": "Haze",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Haze"],
+      "heroNames": [
+        "Haze"
+      ],
       "target": 4,
       "windowSec": 15
     }
@@ -1852,15 +2100,17 @@
   {
     "id": "haze_surgical_precision",
     "title": "Surgical Precision",
-    "description": "Get 6 headshot kills in a single match.",
+    "description": "Secure at least 5 enemy-hero eliminations with Bullet Dance as Haze in one match.",
     "category": "Hero",
     "icon": "SP",
     "heroIcon": "Haze",
     "rule": {
-      "type": "single_match_meta_stat",
-      "heroNames": ["Haze"],
-      "stat": "headshot_kills",
-      "target": 6
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Haze"
+      ],
+      "abilityId": 731943444,
+      "minKills": 5
     }
   },
   {
@@ -1872,7 +2122,9 @@
     "heroIcon": "Kelvin",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Kelvin"],
+      "heroNames": [
+        "Kelvin"
+      ],
       "winOnly": true,
       "minAssists": 18,
       "maxDeaths": 0
@@ -1887,7 +2139,9 @@
     "heroIcon": "Kelvin",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Kelvin"],
+      "heroNames": [
+        "Kelvin"
+      ],
       "stat": "ability_kills",
       "target": 7
     }
@@ -1901,7 +2155,9 @@
     "heroIcon": "Lash",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Lash"],
+      "heroNames": [
+        "Lash"
+      ],
       "target": 4,
       "windowSec": 15
     }
@@ -1915,7 +2171,9 @@
     "heroIcon": "Lash",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Lash"],
+      "heroNames": [
+        "Lash"
+      ],
       "winOnly": true,
       "minKills": 12,
       "maxDeaths": 0
@@ -1930,7 +2188,9 @@
     "heroIcon": "McGinnis",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["McGinnis"],
+      "heroNames": [
+        "McGinnis"
+      ],
       "stat": "boss_damage",
       "target": 25000
     }
@@ -1944,7 +2204,9 @@
     "heroIcon": "McGinnis",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["McGinnis"],
+      "heroNames": [
+        "McGinnis"
+      ],
       "stat": "ability_kills",
       "target": 8
     }
@@ -1958,7 +2220,9 @@
     "heroIcon": "Mo & Krill",
     "rule": {
       "type": "repeat_kill_window",
-      "heroNames": ["Mo & Krill"],
+      "heroNames": [
+        "Mo & Krill"
+      ],
       "target": 4
     }
   },
@@ -1971,7 +2235,9 @@
     "heroIcon": "Mo & Krill",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Mo & Krill"],
+      "heroNames": [
+        "Mo & Krill"
+      ],
       "winOnly": true,
       "minAssists": 15,
       "maxDeaths": 0
@@ -1986,36 +2252,41 @@
     "heroIcon": "Shiv",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Shiv"],
+      "heroNames": [
+        "Shiv"
+      ],
       "target": 4,
       "windowSec": 15
     }
   },
   {
     "id": "shiv_bloodletting",
-    "title": "Bloodletting",
+    "title": "Six-Fold Sentence",
     "description": "Kill all 6 different enemy heroes in a single match.",
     "category": "Hero",
     "icon": "BL",
     "heroIcon": "Shiv",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Shiv"],
+      "heroNames": [
+        "Shiv"
+      ],
       "target": 6
     }
   },
   {
     "id": "silver_apex_predator",
     "title": "Apex Predator",
-    "description": "Get 3 kills within 10 seconds.",
+    "description": "Eliminate at least three different enemy heroes as Silver in one match.",
     "category": "Hero",
     "icon": "AP",
     "heroIcon": "Silver",
     "rule": {
-      "type": "multikill_window",
-      "heroNames": ["Silver"],
-      "target": 3,
-      "windowSec": 10
+      "type": "kill_distinct_heroes",
+      "heroNames": [
+        "Silver"
+      ],
+      "target": 3
     }
   },
   {
@@ -2027,7 +2298,9 @@
     "heroIcon": "Silver",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Silver"],
+      "heroNames": [
+        "Silver"
+      ],
       "target": 6
     }
   },
@@ -2040,7 +2313,9 @@
     "heroIcon": "The Doorman",
     "rule": {
       "type": "single_match",
-      "heroNames": ["The Doorman"],
+      "heroNames": [
+        "The Doorman"
+      ],
       "winOnly": true,
       "minAssists": 15,
       "maxDeaths": 0
@@ -2055,7 +2330,9 @@
     "heroIcon": "The Doorman",
     "rule": {
       "type": "repeat_kill_window",
-      "heroNames": ["The Doorman"],
+      "heroNames": [
+        "The Doorman"
+      ],
       "target": 2,
       "windowSec": 45
     }
@@ -2069,7 +2346,9 @@
     "heroIcon": "Vindicta",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Vindicta"],
+      "heroNames": [
+        "Vindicta"
+      ],
       "winOnly": true,
       "minKills": 12,
       "maxDeaths": 0
@@ -2084,7 +2363,9 @@
     "heroIcon": "Vindicta",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Vindicta"],
+      "heroNames": [
+        "Vindicta"
+      ],
       "target": 6
     }
   },
@@ -2097,7 +2378,9 @@
     "heroIcon": "Vyper",
     "rule": {
       "type": "multikill_window",
-      "heroNames": ["Vyper"],
+      "heroNames": [
+        "Vyper"
+      ],
       "target": 4,
       "windowSec": 15
     }
@@ -2111,20 +2394,26 @@
     "heroIcon": "Vyper",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Vyper"],
+      "heroNames": [
+        "Vyper"
+      ],
       "minDenies": 15
     }
   },
   {
     "id": "calico_apex_assassin",
     "title": "Apex Assassin",
-    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "description": "Win a match with at least 12 kills and 0 deaths, and deal at least 1,000 damage with Leaping Slash.",
     "category": "Hero",
     "icon": "AA",
     "heroIcon": "Calico",
     "rule": {
-      "type": "single_match",
-      "heroNames": ["Calico"],
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Calico"
+      ],
+      "abilityClassName": "ability_nano_dash",
+      "target": 1000,
       "winOnly": true,
       "minKills": 12,
       "maxDeaths": 0
@@ -2139,7 +2428,9 @@
     "heroIcon": "Deadman Danny",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Deadman Danny"],
+      "heroNames": [
+        "Deadman Danny"
+      ],
       "stat": "ability_kills",
       "target": 8
     }
@@ -2153,7 +2444,9 @@
     "heroIcon": "Lady Geist",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Lady Geist"],
+      "heroNames": [
+        "Lady Geist"
+      ],
       "stat": "ability_kills",
       "target": 8
     }
@@ -2167,22 +2460,26 @@
     "heroIcon": "Mirage",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Mirage"],
+      "heroNames": [
+        "Mirage"
+      ],
       "minDenies": 15
     }
   },
   {
     "id": "paradox_chrono_sniper",
     "title": "Chrono Sniper",
-    "description": "Get 5 headshot kills in a single match.",
+    "description": "Secure at least 5 enemy-hero eliminations with Kinetic Carbine as Paradox in one match.",
     "category": "Hero",
     "icon": "CS",
     "heroIcon": "Paradox",
     "rule": {
-      "type": "single_match_meta_stat",
-      "heroNames": ["Paradox"],
-      "stat": "headshot_kills",
-      "target": 5
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Paradox"
+      ],
+      "abilityId": 1128670012,
+      "minKills": 5
     }
   },
   {
@@ -2194,7 +2491,9 @@
     "heroIcon": "Pocket",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Pocket"],
+      "heroNames": [
+        "Pocket"
+      ],
       "stat": "ability_kills",
       "target": 8
     }
@@ -2208,7 +2507,9 @@
     "heroIcon": "Rem",
     "rule": {
       "type": "single_match",
-      "heroNames": ["Rem"],
+      "heroNames": [
+        "Rem"
+      ],
       "winOnly": true,
       "minAssists": 15,
       "maxDeaths": 0
@@ -2223,7 +2524,9 @@
     "heroIcon": "Seven",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Seven"],
+      "heroNames": [
+        "Seven"
+      ],
       "stat": "ability_kills",
       "target": 10
     }
@@ -2237,7 +2540,9 @@
     "heroIcon": "Venator",
     "rule": {
       "type": "kill_distinct_heroes",
-      "heroNames": ["Venator"],
+      "heroNames": [
+        "Venator"
+      ],
       "target": 6
     }
   },
@@ -2250,7 +2555,9 @@
     "heroIcon": "Victor",
     "rule": {
       "type": "single_match_meta_stat",
-      "heroNames": ["Victor"],
+      "heroNames": [
+        "Victor"
+      ],
       "stat": "melee_kills",
       "target": 6
     }
@@ -2258,15 +2565,2629 @@
   {
     "id": "warden_iron_hand",
     "title": "Iron Hand",
-    "description": "Get 3 kills within 10 seconds.",
+    "description": "Earn at least 10 assists as Warden in one match.",
     "category": "Hero",
     "icon": "IH",
     "heroIcon": "Warden",
     "rule": {
-      "type": "multikill_window",
-      "heroNames": ["Warden"],
-      "target": 3,
-      "windowSec": 10
+      "type": "single_match",
+      "heroNames": [
+        "Warden"
+      ],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "abrams_ground_zero",
+    "title": "Ground Zero",
+    "description": "Hit all six different enemy heroes with Seismic Impact at least once during a match.",
+    "category": "Hero",
+    "icon": "GZ",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Abrams"
+      ],
+      "abilityClassName": "citadel_ability_bull_leap"
+    }
+  },
+  {
+    "id": "abrams_blood_donation",
+    "title": "Blood Donation",
+    "description": "Deal at least 1,500 damage to enemy heroes with Siphon Life in one match.",
+    "category": "Hero",
+    "icon": "BD",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Abrams"
+      ],
+      "abilityClassName": "citadel_ability_bull_heal",
+      "target": 1500
+    }
+  },
+  {
+    "id": "apollo_itanis_chosen",
+    "title": "Itani's Chosen",
+    "description": "Hit all six different enemy heroes with Itani Lo Sahn at least once during a match.",
+    "category": "Hero",
+    "icon": "IC",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Apollo"
+      ],
+      "abilityClassName": "ability_fencer_ultimate"
+    }
+  },
+  {
+    "id": "apollo_perfect_form",
+    "title": "Perfect Form",
+    "description": "Deal at least 1,500 damage to enemy heroes with Flawless Advance in one match as Apollo.",
+    "category": "Hero",
+    "icon": "PF",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Apollo"
+      ],
+      "abilityClassName": "ability_fencer_lunge",
+      "target": 1500
+    }
+  },
+  {
+    "id": "baba_granny_knows_best",
+    "title": "Granny Knows Best",
+    "description": "Deal at least 1,000 damage to enemy heroes with Granny Long Legs in one match.",
+    "category": "Hero",
+    "icon": "GK",
+    "heroIcon": "Baba",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Baba"
+      ],
+      "abilityClassName": "ability_baba_bench_run",
+      "target": 1000
+    }
+  },
+  {
+    "id": "baba_birdemic",
+    "title": "Birdemic",
+    "description": "Hit all six different enemy heroes with Feed The Birds at least once during a match.",
+    "category": "Hero",
+    "icon": "BM",
+    "heroIcon": "Baba",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Baba"
+      ],
+      "abilityClassName": "ability_baba_ultimate_2"
+    }
+  },
+  {
+    "id": "baba_witch_brew_master",
+    "title": "Brew Master",
+    "description": "Win a match with at least 15 assists and 0 deaths.",
+    "category": "Hero",
+    "icon": "BW",
+    "heroIcon": "Baba",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Baba"
+      ],
+      "winOnly": true,
+      "minAssists": 15,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "bebop_return_to_sender",
+    "title": "Return to Sender",
+    "description": "Earn at least 8 assists as Bebop in one match.",
+    "category": "Hero",
+    "icon": "RS",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Bebop"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "bebop_laser_show",
+    "title": "Laser Show",
+    "description": "Deal at least 1,500 damage to enemy heroes with Hyper Beam in one match.",
+    "category": "Hero",
+    "icon": "LS",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Bebop"
+      ],
+      "abilityClassName": "citadel_ability_bebop_laser_beam",
+      "target": 1500
+    }
+  },
+  {
+    "id": "billy_chain_reaction",
+    "title": "Three Is a Crowd",
+    "description": "Hit at least three different enemy heroes with Chain Gang during one match.",
+    "category": "Hero",
+    "icon": "CR",
+    "heroIcon": "Billy",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Billy"
+      ],
+      "abilityClassName": "ability_punkgoat_tether",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "calico_shadow_boxing",
+    "title": "Shadow Boxing",
+    "description": "Earn at least 8 assists as Calico in one match.",
+    "category": "Hero",
+    "icon": "SB",
+    "heroIcon": "Calico",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Calico"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "celeste_shining_wonder_6",
+    "title": "Standing Ovation (Shining Wonder)",
+    "description": "Hit all six different enemy heroes with Shining Wonder at least once during a match.",
+    "category": "Hero",
+    "icon": "SW",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Celeste"
+      ],
+      "abilityClassName": "ability_unicorn_dazzlingorb"
+    }
+  },
+  {
+    "id": "celeste_spotlight_stealer",
+    "title": "Spotlight Stealer",
+    "description": "Hit at least three different enemy heroes with Radiant Daggers during one match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Celeste"
+      ],
+      "abilityClassName": "ability_unicorn_luminousstrike",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "drifter_marked_for_death",
+    "title": "Marked for Death",
+    "description": "Earn at least 10 kills and assists combined as Drifter in one match.",
+    "category": "Hero",
+    "icon": "MD",
+    "heroIcon": "Drifter",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Drifter"
+      ],
+      "minKillsPlusAssists": 10
+    }
+  },
+  {
+    "id": "drifter_night_stalker",
+    "title": "Night Stalker",
+    "description": "Kill all 6 different enemy heroes in a single match.",
+    "category": "Hero",
+    "icon": "NS",
+    "heroIcon": "Drifter",
+    "rule": {
+      "type": "kill_distinct_heroes",
+      "heroNames": [
+        "Drifter"
+      ],
+      "target": 6
+    }
+  },
+  {
+    "id": "drifter_blood_frenzy",
+    "title": "Blood Frenzy",
+    "description": "Get three hero kills with Rend in a single match.",
+    "category": "Hero",
+    "icon": "BF",
+    "heroIcon": "Drifter",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Drifter"
+      ],
+      "abilityId": 3120550633,
+      "minKills": 3
+    }
+  },
+  {
+    "id": "dynamo_black_hole",
+    "title": "Black Hole",
+    "description": "Deal at least 1,500 damage to enemy heroes with Singularity in one match.",
+    "category": "Hero",
+    "icon": "BH",
+    "heroIcon": "Dynamo",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Dynamo"
+      ],
+      "abilityClassName": "citadel_ability_self_vacuum",
+      "target": 1500
+    }
+  },
+  {
+    "id": "greytalon_no_escape",
+    "title": "No Escape",
+    "description": "Deal at least 1,000 damage to enemy heroes with Spirit Snare in one match.",
+    "category": "Hero",
+    "icon": "NE",
+    "heroIcon": "Grey Talon",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Grey Talon"
+      ],
+      "abilityClassName": "ability_immobilize_trap",
+      "target": 1000
+    }
+  },
+  {
+    "id": "greytalon_rain_of_pain",
+    "title": "Rain of Pain",
+    "description": "Hit at least three different enemy heroes with Rain of Arrows during one match.",
+    "category": "Hero",
+    "icon": "RP",
+    "heroIcon": "Grey Talon",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Grey Talon"
+      ],
+      "abilityClassName": "ability_power_jump",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "greytalon_final_hunt",
+    "title": "The Final Hunt",
+    "description": "Kill an enemy with Guided Owl.",
+    "category": "Hero",
+    "icon": "FH",
+    "heroIcon": "Grey Talon",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Grey Talon"
+      ],
+      "abilityId": 3242902780
+    }
+  },
+  {
+    "id": "haze_goodnight",
+    "title": "Goodnight",
+    "description": "Earn at least 8 assists as Haze in one match.",
+    "category": "Hero",
+    "icon": "GN",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Haze"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "haze_bullet_hell",
+    "title": "Bullet Hell",
+    "description": "Hit all six different enemy heroes with Bullet Dance at least once during a match.",
+    "category": "Hero",
+    "icon": "BH",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Haze"
+      ],
+      "abilityClassName": "ability_bullet_flurry"
+    }
+  },
+  {
+    "id": "holliday_bounce_house",
+    "title": "Bounce House",
+    "description": "Earn at least 8 assists as Holliday in one match.",
+    "category": "Hero",
+    "icon": "BH",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Holliday"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "infernus_world_on_fire",
+    "title": "World on Fire",
+    "description": "Deal at least 1,500 damage to enemy heroes with Afterburn in one match.",
+    "category": "Hero",
+    "icon": "WF",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Infernus"
+      ],
+      "abilityClassName": "ability_afterburn",
+      "target": 1500
+    }
+  },
+  {
+    "id": "infernus_drive_by",
+    "title": "Drive-By",
+    "description": "Deal at least 1,000 damage to enemy heroes with Flame Dash in one match.",
+    "category": "Hero",
+    "icon": "DB",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Infernus"
+      ],
+      "abilityClassName": "ability_flame_dash",
+      "target": 1000
+    }
+  },
+  {
+    "id": "infernus_combustion_reaction",
+    "title": "Combustion Reaction",
+    "description": "Hit 3 enemies with Concussive Combustion.",
+    "category": "Hero",
+    "icon": "CR",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Infernus"
+      ],
+      "abilityClassName": "ability_fire_bomb",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "kelvin_cold_snap",
+    "title": "Cold Snap",
+    "description": "Deal at least 1,500 damage to enemy heroes with Frost Grenade in one match.",
+    "category": "Hero",
+    "icon": "CS",
+    "heroIcon": "Kelvin",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Kelvin"
+      ],
+      "abilityClassName": "ability_ice_grenade",
+      "target": 1500
+    }
+  },
+  {
+    "id": "geist_sharing_is_caring",
+    "title": "Sharing Is Caring",
+    "description": "Deal at least 1,500 damage to enemy heroes with Essence Bomb in one match.",
+    "category": "Hero",
+    "icon": "SC",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Lady Geist"
+      ],
+      "abilityClassName": "ability_blood_bomb",
+      "target": 1500
+    }
+  },
+  {
+    "id": "geist_pain_is_power",
+    "title": "Pain Is Power",
+    "description": "Deal the killing blow to an enemy hero with Malice.",
+    "category": "Hero",
+    "icon": "PP",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Lady Geist"
+      ],
+      "abilityId": 3230530872
+    }
+  },
+  {
+    "id": "lash_ultimate_disrespect",
+    "title": "The Ultimate Disrespect",
+    "description": "Hit all six different enemy heroes with Death Slam at least once during a match.",
+    "category": "Hero",
+    "icon": "UD",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Lash"
+      ],
+      "abilityClassName": "citadel_ability_lash_ultimate"
+    }
+  },
+  {
+    "id": "lash_falling_star",
+    "title": "Falling Star",
+    "description": "Deal at least 1,000 damage to enemy heroes with Ground Strike in one match.",
+    "category": "Hero",
+    "icon": "FS",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Lash"
+      ],
+      "abilityClassName": "citadel_ability_lash_down_strike",
+      "target": 1000
+    }
+  },
+  {
+    "id": "mcginnis_bombardment",
+    "title": "Factory Fireworks",
+    "description": "Deal at least 1,500 damage to enemy heroes with Heavy Barrage in one match.",
+    "category": "Hero",
+    "icon": "BM",
+    "heroIcon": "McGinnis",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "McGinnis"
+      ],
+      "abilityClassName": "citadel_ability_rocket_barrage",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mirage_djinns_curse",
+    "title": "Djinn's Curse",
+    "description": "Deal at least 1,500 damage to enemy heroes with Djinn's Mark in one match.",
+    "category": "Hero",
+    "icon": "DC",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mirage"
+      ],
+      "abilityClassName": "mirage_sand_phantom",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mirage_sandstorm",
+    "title": "Sandstorm",
+    "description": "Deal at least 1,500 damage to enemy heroes with Dust Devil in one match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mirage"
+      ],
+      "abilityClassName": "mirage_tornado",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mirage_life_insurance",
+    "title": "Life Insurance",
+    "description": "Hit 3 different enemy heroes with Fire Scarabs during one match.",
+    "category": "Hero",
+    "icon": "LI",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Mirage"
+      ],
+      "abilityClassName": "mirage_fire_beetles",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "mokrill_buried_treasure",
+    "title": "Buried Treasure",
+    "description": "Deal at least 1,500 damage to enemy heroes with Burrow in one match.",
+    "category": "Hero",
+    "icon": "BT",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mo & Krill"
+      ],
+      "abilityClassName": "ability_burrow",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mokrill_sand_in_your_eyes",
+    "title": "Sand in Your Eyes",
+    "description": "Earn at least 8 assists as Mo & Krill in one match.",
+    "category": "Hero",
+    "icon": "SE",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Mo & Krill"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "mokrill_subterranean_surprise",
+    "title": "Subterranean Surprise",
+    "description": "Deal at least 1,000 damage to enemy heroes with Burrow and earn at least 5 assists as Mo & Krill in one match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mo & Krill"
+      ],
+      "abilityClassName": "ability_burrow",
+      "target": 1000,
+      "minAssists": 5
+    }
+  },
+  {
+    "id": "harrow_night_shift",
+    "title": "Night Shift",
+    "description": "Hit 3 enemies with Lurking Terrors.",
+    "category": "Hero",
+    "icon": "NS",
+    "heroIcon": "Nurse Harrow",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Nurse Harrow"
+      ],
+      "abilityClassName": "ability_nurse_fear",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "paige_once_upon_a_time",
+    "title": "Once Upon a Time",
+    "description": "Deal at least 1,500 damage to enemy heroes with Bookwyrm in one match.",
+    "category": "Hero",
+    "icon": "OT",
+    "heroIcon": "Paige",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Paige"
+      ],
+      "abilityClassName": "ability_bookworm_dragonfire",
+      "target": 1500
+    }
+  },
+  {
+    "id": "pocket_unwanted_company",
+    "title": "Unwanted Company",
+    "description": "Hit all six different enemy heroes with Affliction at least once during a match.",
+    "category": "Hero",
+    "icon": "UC",
+    "heroIcon": "Pocket",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Pocket"
+      ],
+      "abilityClassName": "synth_affliction"
+    }
+  },
+  {
+    "id": "ratking_kingdom_of_rats",
+    "title": "A Kingdom of Rats",
+    "description": "Deal at least 4,000 total damage to enemy heroes as Rat King in one match.",
+    "category": "Hero",
+    "icon": "KR",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": [
+        "Rat King"
+      ],
+      "stat": "player_damage",
+      "target": 4000
+    }
+  },
+  {
+    "id": "ratking_long_live_the_king",
+    "title": "Long Live the King",
+    "description": "Deal at least 1,500 damage to enemy heroes with Rule, Ratannia! in one match.",
+    "category": "Hero",
+    "icon": "LK",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Rat King"
+      ],
+      "abilityClassName": "ability_ratking_standard_bearer",
+      "target": 1500
+    }
+  },
+  {
+    "id": "rem_goodnight_everybody",
+    "title": "Goodnight, Everybody!",
+    "description": "Hit all six different enemy heroes with Naptime at least once during a match.",
+    "category": "Hero",
+    "icon": "GE",
+    "heroIcon": "Rem",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Rem"
+      ],
+      "abilityClassName": "ability_familiar_ability01"
+    }
+  },
+  {
+    "id": "seven_thunderstruck",
+    "title": "Thunderstruck",
+    "description": "Hit all six different enemy heroes with Storm Cloud at least once during a match.",
+    "category": "Hero",
+    "icon": "TS",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Seven"
+      ],
+      "abilityClassName": "citadel_ability_storm_cloud"
+    }
+  },
+  {
+    "id": "seven_static_shock",
+    "title": "Static Shock",
+    "description": "Deal at least 1,000 damage to enemy heroes with Static Charge in one match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Seven"
+      ],
+      "abilityClassName": "citadel_ability_static_charge",
+      "target": 1000
+    }
+  },
+  {
+    "id": "shiv_through_and_through",
+    "title": "Through and Through",
+    "description": "Deal at least 1,500 damage to enemy heroes with Slice and Dice in one match.",
+    "category": "Hero",
+    "icon": "TT",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Shiv"
+      ],
+      "abilityClassName": "citadel_ability_shiv_dash",
+      "target": 1500
+    }
+  },
+  {
+    "id": "shiv_death_sentence",
+    "title": "Death Sentence",
+    "description": "Deal at least 1,500 damage to enemy heroes with Serrated Knives in one match.",
+    "category": "Hero",
+    "icon": "DS",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Shiv"
+      ],
+      "abilityClassName": "citadel_ability_shiv_dagger",
+      "target": 1500
+    }
+  },
+  {
+    "id": "sinclair_assistant_did_it",
+    "title": "The Assistant Did It",
+    "description": "Earn at least 10 assists as Sinclair in one match.",
+    "category": "Hero",
+    "icon": "AD",
+    "heroIcon": "Sinclair",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Sinclair"
+      ],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "sinclair_grand_illusion",
+    "title": "Grand Illusion",
+    "description": "Get 8 ability kills in a single match.",
+    "category": "Hero",
+    "icon": "GI",
+    "heroIcon": "Sinclair",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": [
+        "Sinclair"
+      ],
+      "stat": "ability_kills",
+      "target": 8
+    }
+  },
+  {
+    "id": "sinclair_sleight_master",
+    "title": "Sleight Master",
+    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "category": "Hero",
+    "icon": "SM",
+    "heroIcon": "Sinclair",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Sinclair"
+      ],
+      "winOnly": true,
+      "minKills": 12,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "solomon_checkmate",
+    "title": "Checkmate",
+    "description": "Deal at least 1,500 damage to enemy heroes with Develop Queen in one match.",
+    "category": "Hero",
+    "icon": "CM",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Solomon"
+      ],
+      "abilityClassName": "ability_chessmaster_queen",
+      "target": 1500
+    }
+  },
+  {
+    "id": "doorman_welcome_barrones",
+    "title": "Welcome to the Barrones",
+    "description": "Hit all six different enemy heroes with Hotel Guest at least once during a match.",
+    "category": "Hero",
+    "icon": "WB",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "The Doorman"
+      ],
+      "abilityClassName": "ability_doorman_hotel"
+    }
+  },
+  {
+    "id": "doorman_late_checkout",
+    "title": "Late Checkout",
+    "description": "Deal at least 1,000 damage to enemy heroes with Call Bell in one match.",
+    "category": "Hero",
+    "icon": "LC",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "The Doorman"
+      ],
+      "abilityClassName": "ability_doorman_bomb",
+      "target": 1000
+    }
+  },
+  {
+    "id": "venator_divine_punishment",
+    "title": "Divine Punishment",
+    "description": "Earn at least 10 kills and assists combined as Venator in one match.",
+    "category": "Hero",
+    "icon": "DP",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Venator"
+      ],
+      "minKillsPlusAssists": 10
+    }
+  },
+  {
+    "id": "venator_point_blank_justice",
+    "title": "Point Blank Justice",
+    "description": "Kill an enemy with Gutshot.",
+    "category": "Hero",
+    "icon": "PB",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Venator"
+      ],
+      "abilityId": 1764146857
+    }
+  },
+  {
+    "id": "victor_shock_and_awe",
+    "title": "Shock and Awe",
+    "description": "Deal at least 1,500 damage to enemy heroes with Shocking Reanimation in one match.",
+    "category": "Hero",
+    "icon": "SA",
+    "heroIcon": "Victor",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Victor"
+      ],
+      "abilityClassName": "ability_frank_revive",
+      "target": 1500
+    }
+  },
+  {
+    "id": "vindicta_marked_for_death",
+    "title": "Crow's Due",
+    "description": "Deal at least 1,500 damage to enemy heroes with Crow Familiar in one match.",
+    "category": "Hero",
+    "icon": "MD",
+    "heroIcon": "Vindicta",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Vindicta"
+      ],
+      "abilityClassName": "citadel_ability_hornet_sting",
+      "target": 1500
+    }
+  },
+  {
+    "id": "violet_art_imitates_death",
+    "title": "Art Imitates Death",
+    "description": "Hit all six different enemy heroes with Abstract Landscape at least once during a match.",
+    "category": "Hero",
+    "icon": "AI",
+    "heroIcon": "Violet",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Violet"
+      ],
+      "abilityClassName": "ability_artist_bamboogrove"
+    }
+  },
+  {
+    "id": "violet_masterpiece",
+    "title": "Masterpiece",
+    "description": "Earn at least 8 assists as Violet in one match.",
+    "category": "Hero",
+    "icon": "MP",
+    "heroIcon": "Violet",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Violet"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "violet_gallery_opening",
+    "title": "Gallery Opening",
+    "description": "Win a match with at least 12 kills and 0 deaths.",
+    "category": "Hero",
+    "icon": "GO",
+    "heroIcon": "Violet",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Violet"
+      ],
+      "winOnly": true,
+      "minKills": 12,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "viscous_goo_ball_express",
+    "title": "Goo Ball Express",
+    "description": "Deal at least 1,500 damage to enemy heroes with Goo Ball in one match.",
+    "category": "Hero",
+    "icon": "GB",
+    "heroIcon": "Viscous",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Viscous"
+      ],
+      "abilityClassName": "viscous_goo_bowling_ball",
+      "target": 1500
+    }
+  },
+  {
+    "id": "viscous_puddle_party",
+    "title": "Puddle Party",
+    "description": "Deal at least 1,000 damage to enemy heroes with Puddle Punch in one match.",
+    "category": "Hero",
+    "icon": "PP",
+    "heroIcon": "Viscous",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Viscous"
+      ],
+      "abilityClassName": "viscous_telepunch",
+      "target": 1000
+    }
+  },
+  {
+    "id": "viscous_gelatinous_wall",
+    "title": "Gelatinous Wall",
+    "description": "Win a match with at least 15 assists and 0 deaths.",
+    "category": "Hero",
+    "icon": "GW",
+    "heroIcon": "Viscous",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Viscous"
+      ],
+      "winOnly": true,
+      "minAssists": 15,
+      "maxDeaths": 0
+    }
+  },
+  {
+    "id": "vyper_petrified",
+    "title": "Petrified",
+    "description": "Hit all six different enemy heroes with Petrifying Bola at least once during a match.",
+    "category": "Hero",
+    "icon": "PT",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Vyper"
+      ],
+      "abilityClassName": "ability_viper_petrifybola"
+    }
+  },
+  {
+    "id": "vyper_venomous_kiss",
+    "title": "Venomous Kiss",
+    "description": "Deal at least 1,500 damage to enemy heroes with Lethal Venom in one match.",
+    "category": "Hero",
+    "icon": "VK",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Vyper"
+      ],
+      "abilityClassName": "ability_viper_venom",
+      "target": 1500
+    }
+  },
+  {
+    "id": "vyper_backstabber",
+    "title": "Backstabber",
+    "description": "Eliminate an enemy hero with damage credited to Screwjab Dagger.",
+    "category": "Hero",
+    "icon": "BS",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Vyper"
+      ],
+      "abilityId": 645773760
+    }
+  },
+  {
+    "id": "warden_last_resort",
+    "title": "Last Resort",
+    "description": "Deal damage with Last Stand to at least 4 different enemy heroes during one match.",
+    "category": "Hero",
+    "icon": "LR",
+    "heroIcon": "Warden",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Warden"
+      ],
+      "abilityClassName": "ability_warden_riot_protocol",
+      "minTargets": 4
+    }
+  },
+  {
+    "id": "wraith_royal_flush",
+    "title": "Royal Flush",
+    "description": "Hit all six different enemy heroes with Card Trick at least once during a match.",
+    "category": "Hero",
+    "icon": "RF",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Wraith"
+      ],
+      "abilityClassName": "citadel_ability_card_toss"
+    }
+  },
+  {
+    "id": "wraith_pick_a_card",
+    "title": "Pick a Card",
+    "description": "Hit three different enemy heroes with Card Trick in one match.",
+    "category": "Hero",
+    "icon": "PC",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "ability_hit_all_enemies",
+      "heroNames": [
+        "Wraith"
+      ],
+      "abilityClassName": "citadel_ability_card_toss",
+      "minTargets": 3
+    }
+  },
+  {
+    "id": "yamato_unstoppable_blade",
+    "title": "Unstoppable Blade",
+    "description": "Kill an enemy with Power Slash.",
+    "category": "Hero",
+    "icon": "UB",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Yamato"
+      ],
+      "abilityId": 3255651252
+    }
+  },
+  {
+    "id": "yamato_crimson_tide",
+    "title": "Crimson Tide",
+    "description": "Deal at least 1,500 damage to enemy heroes with Crimson Slash in one match.",
+    "category": "Hero",
+    "icon": "CT",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Yamato"
+      ],
+      "abilityClassName": "citadel_ability_healing_slash",
+      "target": 1500
+    }
+  },
+  {
+    "id": "gen_soul_hoarder",
+    "title": "Soul Hoarder",
+    "description": "Hold at least 1,000 unspent Souls at once during a match.",
+    "category": "General",
+    "icon": "SH",
+    "rule": {
+      "type": "single_match",
+      "minNetWorth": 1000
+    }
+  },
+  {
+    "id": "gen_team_player",
+    "title": "Team Player",
+    "description": "Assist an ally's kill 15 times in one match.",
+    "category": "General",
+    "icon": "TP",
+    "rule": {
+      "type": "single_match",
+      "minAssists": 15
+    }
+  },
+  {
+    "id": "gen_comeback_kid",
+    "title": "Comeback Kid",
+    "description": "Win a match after being behind by 3 or more kills.",
+    "category": "General",
+    "icon": "CK",
+    "rule": {
+      "type": "comeback_kills",
+      "deficit": 3,
+      "winOnly": true
+    }
+  },
+  {
+    "id": "apollo_cats_escape",
+    "title": "Cat's Escape",
+    "description": "Deal at least 1,000 damage to enemy heroes with Disengaging Sigil in one match.",
+    "category": "Hero",
+    "icon": "CE",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Apollo"
+      ],
+      "abilityClassName": "ability_fencer_throwblade",
+      "target": 1000
+    }
+  },
+  {
+    "id": "bebop_hooked_on_you",
+    "title": "Hooked on You",
+    "description": "Deal at least 1,000 damage to enemy heroes with Exploding Uppercut in one match.",
+    "category": "Hero",
+    "icon": "HY",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Bebop"
+      ],
+      "abilityClassName": "citadel_ability_uppercut",
+      "target": 1000
+    }
+  },
+  {
+    "id": "bebop_bomb_bay",
+    "title": "Bomb Bay",
+    "description": "Deal at least 1,500 damage to enemy heroes with Sticky Bomb in one match.",
+    "category": "Hero",
+    "icon": "BB",
+    "heroIcon": "Bebop",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Bebop"
+      ],
+      "abilityClassName": "citadel_ability_sticky_bomb",
+      "target": 1500
+    }
+  },
+  {
+    "id": "billy_goat_horn_bash",
+    "title": "Goat Horn Bash",
+    "description": "Deal at least 1,500 damage to enemy heroes with Bashdown in one match.",
+    "category": "Hero",
+    "icon": "GH",
+    "heroIcon": "Billy",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Billy"
+      ],
+      "abilityClassName": "ability_punkgoat_ult",
+      "target": 1500
+    }
+  },
+  {
+    "id": "billy_chain_reaction_kill",
+    "title": "Chain Reaction",
+    "description": "Deal at least 1,000 damage to enemy heroes with Chain Gang in one match.",
+    "category": "Hero",
+    "icon": "CR",
+    "heroIcon": "Billy",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Billy"
+      ],
+      "abilityClassName": "ability_punkgoat_tether",
+      "target": 1000
+    }
+  },
+  {
+    "id": "calico_gloom_and_doom",
+    "title": "Gloom and Doom",
+    "description": "Deal at least 1,500 damage to enemy heroes with Gloom Bombs in one match.",
+    "category": "Hero",
+    "icon": "GD",
+    "heroIcon": "Calico",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Calico"
+      ],
+      "abilityClassName": "ability_nano_clustergrenade",
+      "target": 1500
+    }
+  },
+  {
+    "id": "calico_twilight_strike",
+    "title": "Twilight Strike",
+    "description": "Deal at least 1,000 damage to enemy heroes with Leaping Slash in one match.",
+    "category": "Hero",
+    "icon": "TS",
+    "heroIcon": "Calico",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Calico"
+      ],
+      "abilityClassName": "ability_nano_dash",
+      "target": 1000
+    }
+  },
+  {
+    "id": "celeste_light_show",
+    "title": "Light Show",
+    "description": "Deal at least 1,500 damage to enemy heroes with Light Eater in one match.",
+    "category": "Hero",
+    "icon": "LS",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Celeste"
+      ],
+      "abilityClassName": "ability_unicorn_radiantblast",
+      "target": 1500
+    }
+  },
+  {
+    "id": "celeste_grand_finale",
+    "title": "Grand Finale",
+    "description": "Deal at least 1,500 damage to enemy heroes with Shining Wonder in one match.",
+    "category": "Hero",
+    "icon": "GF",
+    "heroIcon": "Celeste",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Celeste"
+      ],
+      "abilityClassName": "ability_unicorn_dazzlingorb",
+      "target": 1500
+    }
+  },
+  {
+    "id": "danny_marked_man",
+    "title": "Marked Man",
+    "description": "Deal at least 1,500 damage to enemy heroes with Strix Salvo in one match.",
+    "category": "Hero",
+    "icon": "MM",
+    "heroIcon": "Deadman Danny",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Deadman Danny"
+      ],
+      "abilityClassName": "ability_deadpack_chargeblast",
+      "target": 1500
+    }
+  },
+  {
+    "id": "drifter_bloodletting",
+    "title": "Bloodletting",
+    "description": "Deal at least 1,000 damage to enemy heroes with Rend in one match.",
+    "category": "Hero",
+    "icon": "BL",
+    "heroIcon": "Drifter",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Drifter"
+      ],
+      "abilityClassName": "drifter_blood_blast",
+      "target": 1000
+    }
+  },
+  {
+    "id": "dynamo_star_of_columbia",
+    "title": "Star of Columbia",
+    "description": "Restore at least 1,000 health to allied heroes with Rejuvenating Aurora in one match.",
+    "category": "Hero",
+    "icon": "SC",
+    "heroIcon": "Dynamo",
+    "rule": {
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "Dynamo"
+      ],
+      "abilityClassName": "citadel_ability_nikuman",
+      "target": 1000,
+      "healTarget": "ally"
+    }
+  },
+  {
+    "id": "dynamo_quantum_leap",
+    "title": "Quantum Leap",
+    "description": "Deal at least 1,500 damage to enemy heroes with Kinetic Pulse in one match.",
+    "category": "Hero",
+    "icon": "QL",
+    "heroIcon": "Dynamo",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Dynamo"
+      ],
+      "abilityClassName": "citadel_ability_stomp",
+      "target": 1500
+    }
+  },
+  {
+    "id": "infernus_bombardment",
+    "title": "Bombardment",
+    "description": "Deal at least 1,500 damage to enemy heroes with Napalm in one match.",
+    "category": "Hero",
+    "icon": "BM",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Infernus"
+      ],
+      "abilityClassName": "ability_incendiary_projectile",
+      "target": 1500
+    }
+  },
+  {
+    "id": "infernus_flare_up",
+    "title": "Flare Up",
+    "description": "Deal at least 1,000 damage to enemy heroes with Concussive Combustion in one match.",
+    "category": "Hero",
+    "icon": "FU",
+    "heroIcon": "Infernus",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Infernus"
+      ],
+      "abilityClassName": "ability_fire_bomb",
+      "target": 1000
+    }
+  },
+  {
+    "id": "mirage_deserts_due",
+    "title": "Desert's Due",
+    "description": "Deal at least 1,500 damage to enemy heroes with Fire Scarabs in one match.",
+    "category": "Hero",
+    "icon": "DD",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mirage"
+      ],
+      "abilityClassName": "mirage_fire_beetles",
+      "target": 1500
+    }
+  },
+  {
+    "id": "doorman_bellboy_knock",
+    "title": "Bellboy Knock",
+    "description": "Deal at least 1,000 damage to enemy heroes with Call Bell in one match.",
+    "category": "Hero",
+    "icon": "BK",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "The Doorman"
+      ],
+      "abilityClassName": "ability_doorman_bomb",
+      "target": 1000
+    }
+  },
+  {
+    "id": "wraith_card_shark",
+    "title": "Card Shark",
+    "description": "Deal at least 1,500 damage to enemy heroes with Card Trick in one match.",
+    "category": "Hero",
+    "icon": "CS",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Wraith"
+      ],
+      "abilityClassName": "citadel_ability_card_toss",
+      "target": 1500
+    }
+  },
+  {
+    "id": "wraith_dead_mans_draw",
+    "title": "Dead Man's Draw",
+    "description": "Deal at least 1,000 damage to enemy heroes with Telekinesis in one match.",
+    "category": "Hero",
+    "icon": "DM",
+    "heroIcon": "Wraith",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Wraith"
+      ],
+      "abilityClassName": "citadel_ability_psychic_lift",
+      "target": 1000
+    }
+  },
+  {
+    "id": "gen_shop_savvy_survivor",
+    "title": "Shop-Savvy Survivor",
+    "description": "Win a match after earning at least five assists and dealing at least 1,000 objective damage.",
+    "category": "Secret",
+    "icon": "SS",
+    "hidden": true,
+    "rule": {
+      "type": "single_match_meta_stat",
+      "stat": "boss_damage",
+      "target": 1000,
+      "minAssists": 5,
+      "winOnly": true
+    }
+  },
+  {
+    "id": "gen_patron_master",
+    "title": "Patron Master",
+    "description": "Win a match after personally dealing at least 1,000 objective damage.",
+    "category": "General",
+    "icon": "PM",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "stat": "boss_damage",
+      "target": 1000,
+      "winOnly": true
+    }
+  },
+  {
+    "id": "gen_streetwise",
+    "title": "Streetwise",
+    "description": "Win 5 Street Brawl matches.",
+    "category": "General",
+    "icon": "SW",
+    "rule": {
+      "type": "street_brawl_wins",
+      "target": 5
+    }
+  },
+  {
+    "id": "abrams_wallop",
+    "title": "Wallop!",
+    "description": "Deal at least 1,500 damage to enemy heroes with Shoulder Charge in one match.",
+    "category": "Hero",
+    "icon": "WA",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Abrams"
+      ],
+      "abilityClassName": "citadel_ability_bull_charge",
+      "target": 1500
+    }
+  },
+  {
+    "id": "abrams_bookworm",
+    "title": "Bookworm",
+    "description": "Restore at least 500 health to yourself with Siphon Life in one match.",
+    "category": "Hero",
+    "icon": "BO",
+    "heroIcon": "Abrams",
+    "rule": {
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "Abrams"
+      ],
+      "abilityClassName": "citadel_ability_bull_heal",
+      "target": 500,
+      "healTarget": "self"
+    }
+  },
+  {
+    "id": "apollo_final_word",
+    "title": "Final Word",
+    "description": "Deal at least 1,000 damage to enemy heroes with Riposte in one match.",
+    "category": "Hero",
+    "icon": "FW",
+    "heroIcon": "Apollo",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Apollo"
+      ],
+      "abilityClassName": "ability_fencer_riposte",
+      "target": 1000
+    }
+  },
+  {
+    "id": "baba_steampunk_spirit",
+    "title": "Steampunk Spirit",
+    "description": "Deal at least 1,000 damage to enemy heroes with Threadsap in one match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Baba",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Baba"
+      ],
+      "abilityClassName": "ability_baba_bubbling_brew",
+      "target": 1000
+    }
+  },
+  {
+    "id": "baba_brewing_trouble",
+    "title": "Brewing Trouble",
+    "description": "Deal at least 1,500 damage to enemy heroes with Baba's Brew in one match.",
+    "category": "Hero",
+    "icon": "BT",
+    "heroIcon": "Baba",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Baba"
+      ],
+      "abilityClassName": "ability_baba_hexing_brew",
+      "target": 1500
+    }
+  },
+  {
+    "id": "deadman_danny_close_encounter",
+    "title": "Close Encounter",
+    "description": "Deal at least 1,000 damage to enemy heroes with Close The Deal in one match.",
+    "category": "Hero",
+    "icon": "CE",
+    "heroIcon": "Deadman Danny",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Deadman Danny"
+      ],
+      "abilityClassName": "ability_deadpack_ultimate",
+      "target": 1000
+    }
+  },
+  {
+    "id": "drifter_stalkers_mark",
+    "title": "Stalker's Mark",
+    "description": "Deal at least 1,000 damage to enemy heroes with Stalker's Mark in one match.",
+    "category": "Hero",
+    "icon": "SM",
+    "heroIcon": "Drifter",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Drifter"
+      ],
+      "abilityClassName": "drifter_shadow_mark",
+      "target": 1000
+    }
+  },
+  {
+    "id": "graves_harvest_festival",
+    "title": "Harvest Festival",
+    "description": "Deal at least 1,500 damage to enemy heroes with Grasping Hands in one match.",
+    "category": "Hero",
+    "icon": "HF",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Graves"
+      ],
+      "abilityClassName": "ability_necro_zombiewall",
+      "target": 1500
+    }
+  },
+  {
+    "id": "graves_grave_robber",
+    "title": "Grave Robber",
+    "description": "Deal at least 3,500 total damage to enemy heroes as Graves in one match.",
+    "category": "Hero",
+    "icon": "GR",
+    "heroIcon": "Graves",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": [
+        "Graves"
+      ],
+      "stat": "player_damage",
+      "target": 3500
+    }
+  },
+  {
+    "id": "grey_talon_owls_nest",
+    "title": "Owl's Nest",
+    "description": "Deal at least 1,000 damage to enemy heroes with Guided Owl in one match.",
+    "category": "Hero",
+    "icon": "ON",
+    "heroIcon": "Grey Talon",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Grey Talon"
+      ],
+      "abilityClassName": "ability_guided_arrow",
+      "target": 1000
+    }
+  },
+  {
+    "id": "grey_talon_final_wingbeat",
+    "title": "Final Wingbeat",
+    "description": "Deal at least 1,500 damage to enemy heroes with Rain of Arrows in one match.",
+    "category": "Hero",
+    "icon": "FW",
+    "heroIcon": "Grey Talon",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Grey Talon"
+      ],
+      "abilityClassName": "ability_power_jump",
+      "target": 1500
+    }
+  },
+  {
+    "id": "haze_pinpoint_hunter",
+    "title": "Pinpoint Hunter",
+    "description": "Deal at least 2,000 damage to enemy heroes with Bullet Dance in one match.",
+    "category": "Hero",
+    "icon": "PH",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Haze"
+      ],
+      "abilityClassName": "ability_bullet_flurry",
+      "target": 2000
+    }
+  },
+  {
+    "id": "haze_lights_out",
+    "title": "Lights Out",
+    "description": "Earn at least 8 assists as Haze in one match.",
+    "category": "Hero",
+    "icon": "LO",
+    "heroIcon": "Haze",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Haze"
+      ],
+      "minAssists": 8
+    }
+  },
+  {
+    "id": "holliday_deadeye_on_duty",
+    "title": "Deadeye on Duty",
+    "description": "Deal at least 1,000 damage to enemy heroes with Crackshot in one match.",
+    "category": "Hero",
+    "icon": "DO",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Holliday"
+      ],
+      "abilityClassName": "ability_crackshot",
+      "target": 1000
+    }
+  },
+  {
+    "id": "holliday_stick_the_landing",
+    "title": "Stick the Landing",
+    "description": "Deal at least 1,500 damage to enemy heroes with Powder Keg in one match.",
+    "category": "Hero",
+    "icon": "ST",
+    "heroIcon": "Holliday",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Holliday"
+      ],
+      "abilityClassName": "ability_explosive_barrel",
+      "target": 1500
+    }
+  },
+  {
+    "id": "ivy_stone_cold_finish",
+    "title": "Stone-Cold Finish",
+    "description": "Deal at least 1,000 damage to enemy heroes with Stone Form in one match.",
+    "category": "Hero",
+    "icon": "SF",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Ivy"
+      ],
+      "abilityClassName": "citadel_ability_tengu_stone_form",
+      "target": 1000
+    }
+  },
+  {
+    "id": "ivy_thorny_situation",
+    "title": "Thorny Situation",
+    "description": "Deal at least 1,500 damage to enemy heroes with Entangling Thorns in one match.",
+    "category": "Hero",
+    "icon": "TS",
+    "heroIcon": "Ivy",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Ivy"
+      ],
+      "abilityClassName": "citadel_ability_tengu_urn",
+      "target": 1500
+    }
+  },
+  {
+    "id": "kelvin_freeze_frame",
+    "title": "Freeze Frame",
+    "description": "Deal at least 1,500 damage to enemy heroes with Frost Grenade in one match.",
+    "category": "Hero",
+    "icon": "FF",
+    "heroIcon": "Kelvin",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Kelvin"
+      ],
+      "abilityClassName": "ability_ice_grenade",
+      "target": 1500
+    }
+  },
+  {
+    "id": "kelvin_icebreaker",
+    "title": "Icebreaker",
+    "description": "Earn at least 10 assists as Kelvin in one match.",
+    "category": "Hero",
+    "icon": "IC",
+    "heroIcon": "Kelvin",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Kelvin"
+      ],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "lady_geist_a_life_for_a_life",
+    "title": "A Life for a Life",
+    "description": "Restore at least 500 health to yourself with Life Drain in one match.",
+    "category": "Hero",
+    "icon": "AL",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "Lady Geist"
+      ],
+      "abilityClassName": "ability_life_drain",
+      "target": 500,
+      "healTarget": "self"
+    }
+  },
+  {
+    "id": "lady_geist_malice_aforethought",
+    "title": "Malice Aforethought",
+    "description": "Deal at least 1,500 damage to enemy heroes with Malice in one match.",
+    "category": "Hero",
+    "icon": "MA",
+    "heroIcon": "Lady Geist",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Lady Geist"
+      ],
+      "abilityClassName": "ability_blood_shards",
+      "target": 1500
+    }
+  },
+  {
+    "id": "lash_blood_bank",
+    "title": "Blood Bank",
+    "description": "Deal at least 1,500 damage to enemy heroes with Flog in one match.",
+    "category": "Hero",
+    "icon": "BB",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Lash"
+      ],
+      "abilityClassName": "ability_lash_flog",
+      "target": 1500
+    }
+  },
+  {
+    "id": "lash_ground_zero",
+    "title": "Ground Zero",
+    "description": "Deal at least 1,000 damage to enemy heroes with Ground Strike in one match.",
+    "category": "Hero",
+    "icon": "GZ",
+    "heroIcon": "Lash",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Lash"
+      ],
+      "abilityClassName": "citadel_ability_lash_down_strike",
+      "target": 1000
+    }
+  },
+  {
+    "id": "mcginnis_sky_dive",
+    "title": "Sky Dive",
+    "description": "Deal at least 2,000 damage to enemy heroes with Heavy Barrage in one match.",
+    "category": "Hero",
+    "icon": "SD",
+    "heroIcon": "McGinnis",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "McGinnis"
+      ],
+      "abilityClassName": "citadel_ability_rocket_barrage",
+      "target": 2000
+    }
+  },
+  {
+    "id": "mcginnis_cowcatcher",
+    "title": "Cowcatcher",
+    "description": "Restore at least 1,000 health to allied heroes with Medicinal Specter in one match.",
+    "category": "Hero",
+    "icon": "CO",
+    "heroIcon": "McGinnis",
+    "rule": {
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "McGinnis"
+      ],
+      "abilityClassName": "citadel_ability_mobile_resupply",
+      "target": 1000,
+      "healTarget": "ally"
+    }
+  },
+  {
+    "id": "mina_royal_rake",
+    "title": "Royal Rake",
+    "description": "Deal at least 1,500 damage to enemy heroes with Rake in one match.",
+    "category": "Hero",
+    "icon": "RR",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mina"
+      ],
+      "abilityClassName": "ability_vampirebat_steallife",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mina_crimson_cabaret",
+    "title": "Crimson Cabaret",
+    "description": "Deal at least 1,500 damage to enemy heroes with Nox Nostra in one match.",
+    "category": "Hero",
+    "icon": "CC",
+    "heroIcon": "Mina",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mina"
+      ],
+      "abilityClassName": "ability_vampirebat_batswarm",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mirage_back_where_i_started",
+    "title": "Back Where I Started",
+    "description": "Deal at least 1,500 damage to enemy heroes with Dust Devil in one match.",
+    "category": "Hero",
+    "icon": "BW",
+    "heroIcon": "Mirage",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mirage"
+      ],
+      "abilityClassName": "mirage_tornado",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mo_krill_defender",
+    "title": "Defender",
+    "description": "Deal at least 1,500 damage to enemy heroes with Scorn in one match.",
+    "category": "Hero",
+    "icon": "DE",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mo & Krill"
+      ],
+      "abilityClassName": "ability_intimidate",
+      "target": 1500
+    }
+  },
+  {
+    "id": "mo_krill_iron_curtain",
+    "title": "Iron Curtain",
+    "description": "Deal at least 1,000 damage to enemy heroes with Combo in one match.",
+    "category": "Hero",
+    "icon": "IC",
+    "heroIcon": "Mo & Krill",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Mo & Krill"
+      ],
+      "abilityClassName": "ability_ult_combo",
+      "target": 1000
+    }
+  },
+  {
+    "id": "nurse_harrow_first_aid",
+    "title": "First Aid",
+    "description": "Restore at least 1,000 health to allied heroes with Healing Needles in one match.",
+    "category": "Hero",
+    "icon": "FA",
+    "heroIcon": "Nurse Harrow",
+    "rule": {
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "Nurse Harrow"
+      ],
+      "abilityClassName": "ability_nurse_healing_needles",
+      "target": 1000,
+      "healTarget": "ally"
+    }
+  },
+  {
+    "id": "nurse_harrow_toxic_pillager",
+    "title": "Toxic Pillager",
+    "description": "Deal at least 1,500 damage to enemy heroes with Leech Therapy in one match.",
+    "category": "Hero",
+    "icon": "TP",
+    "heroIcon": "Nurse Harrow",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Nurse Harrow"
+      ],
+      "abilityClassName": "ability_nurse_leech_therapy",
+      "target": 1500
+    }
+  },
+  {
+    "id": "paige_shield_wall",
+    "title": "Shield Wall",
+    "description": "Restore at least 1,000 health to allied heroes with Rallying Charge in one match.",
+    "category": "Hero",
+    "icon": "SW",
+    "heroIcon": "Paige",
+    "rule": {
+      "type": "ability_heal_single_match",
+      "heroNames": [
+        "Paige"
+      ],
+      "abilityClassName": "ability_bookworm_knightcharge",
+      "target": 1000,
+      "healTarget": "ally"
+    }
+  },
+  {
+    "id": "paige_cruel_fate",
+    "title": "Cruel Fate",
+    "description": "Deal at least 1,500 damage to enemy heroes with Captivating Read in one match.",
+    "category": "Hero",
+    "icon": "CF",
+    "heroIcon": "Paige",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Paige"
+      ],
+      "abilityClassName": "ability_bookworm_aoemagic",
+      "target": 1500
+    }
+  },
+  {
+    "id": "paradox_pulse_check",
+    "title": "Pulse Check",
+    "description": "Deal at least 1,500 damage to enemy heroes with Pulse Grenade in one match.",
+    "category": "Hero",
+    "icon": "PC",
+    "heroIcon": "Paradox",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Paradox"
+      ],
+      "abilityClassName": "citadel_ability_chrono_pulse_grenade",
+      "target": 1500
+    }
+  },
+  {
+    "id": "paradox_looped_fate",
+    "title": "Looped Fate",
+    "description": "Deal at least 1,000 damage to enemy heroes with Kinetic Carbine in one match.",
+    "category": "Hero",
+    "icon": "LF",
+    "heroIcon": "Paradox",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Paradox"
+      ],
+      "abilityClassName": "citadel_ability_chrono_kinetic_carbine",
+      "target": 1000
+    }
+  },
+  {
+    "id": "pocket_briefcase_surprise",
+    "title": "Briefcase Surprise",
+    "description": "Deal at least 1,500 damage to enemy heroes with Barrage in one match.",
+    "category": "Hero",
+    "icon": "BS",
+    "heroIcon": "Pocket",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Pocket"
+      ],
+      "abilityClassName": "synth_barrage",
+      "target": 1500
+    }
+  },
+  {
+    "id": "pocket_bullseye",
+    "title": "Bullseye",
+    "description": "Deal at least 1,500 damage to enemy heroes with Affliction in one match.",
+    "category": "Hero",
+    "icon": "BU",
+    "heroIcon": "Pocket",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Pocket"
+      ],
+      "abilityClassName": "synth_affliction",
+      "target": 1500
+    }
+  },
+  {
+    "id": "rat_king_vermin_feast",
+    "title": "Vermin Feast",
+    "description": "Deal at least 4,000 total damage to enemy heroes as Rat King in one match.",
+    "category": "Hero",
+    "icon": "VF",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "single_match_meta_stat",
+      "heroNames": [
+        "Rat King"
+      ],
+      "stat": "player_damage",
+      "target": 4000
+    }
+  },
+  {
+    "id": "rat_king_scrap_heap",
+    "title": "Scrap Heap",
+    "description": "Deal at least 1,500 damage to enemy heroes with Scrap Grenade in one match.",
+    "category": "Hero",
+    "icon": "SH",
+    "heroIcon": "Rat King",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Rat King"
+      ],
+      "abilityClassName": "ability_ratking_scrap_grenade",
+      "target": 1500
+    }
+  },
+  {
+    "id": "rem_pillow_talk",
+    "title": "Pillow Talk",
+    "description": "Deal at least 1,500 damage to enemy heroes with Pillow Toss in one match.",
+    "category": "Hero",
+    "icon": "PT",
+    "heroIcon": "Rem",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Rem"
+      ],
+      "abilityClassName": "ability_familiar_ability02",
+      "target": 1500
+    }
+  },
+  {
+    "id": "rem_lights_out",
+    "title": "Lights Out",
+    "description": "Deal at least 1,000 damage to enemy heroes with Naptime in one match.",
+    "category": "Hero",
+    "icon": "LO",
+    "heroIcon": "Rem",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Rem"
+      ],
+      "abilityClassName": "ability_familiar_ability01",
+      "target": 1000
+    }
+  },
+  {
+    "id": "seven_arc_flash",
+    "title": "Arc Flash",
+    "description": "Deal at least 1,500 damage to enemy heroes with Lightning Ball in one match.",
+    "category": "Hero",
+    "icon": "AF",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Seven"
+      ],
+      "abilityClassName": "citadel_ability_lightning_ball",
+      "target": 1500
+    }
+  },
+  {
+    "id": "seven_thunderhead",
+    "title": "Thunderhead",
+    "description": "Deal at least 1,500 damage to enemy heroes with Storm Cloud in one match.",
+    "category": "Hero",
+    "icon": "TH",
+    "heroIcon": "Seven",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Seven"
+      ],
+      "abilityClassName": "citadel_ability_storm_cloud",
+      "target": 1500
+    }
+  },
+  {
+    "id": "shiv_knifes_edge",
+    "title": "Knife's Edge",
+    "description": "Deal at least 1,500 damage to enemy heroes with Serrated Knives in one match.",
+    "category": "Hero",
+    "icon": "KE",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Shiv"
+      ],
+      "abilityClassName": "citadel_ability_shiv_dagger",
+      "target": 1500
+    }
+  },
+  {
+    "id": "shiv_final_cut",
+    "title": "Final Cut",
+    "description": "Deal at least 1,500 damage to enemy heroes with Slice and Dice in one match.",
+    "category": "Hero",
+    "icon": "FC",
+    "heroIcon": "Shiv",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Shiv"
+      ],
+      "abilityClassName": "citadel_ability_shiv_dash",
+      "target": 1500
+    }
+  },
+  {
+    "id": "silver_last_gasp",
+    "title": "Last Gasp",
+    "description": "Deal at least 1,500 damage to enemy heroes with Entangling Bola in one match.",
+    "category": "Hero",
+    "icon": "LG",
+    "heroIcon": "Silver",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Silver"
+      ],
+      "abilityClassName": "ability_werewolf_netshot",
+      "target": 1500
+    }
+  },
+  {
+    "id": "silver_boot_to_the_head",
+    "title": "Boot to the Head",
+    "description": "Deal at least 1,000 damage to enemy heroes with Boot Kick in one match.",
+    "category": "Hero",
+    "icon": "BT",
+    "heroIcon": "Silver",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Silver"
+      ],
+      "abilityClassName": "ability_werewolf_kickflip",
+      "target": 1000
+    }
+  },
+  {
+    "id": "sinclair_vexing_hex",
+    "title": "Vexing Hex",
+    "description": "Deal at least 1,500 damage to enemy heroes with Vexing Bolt in one match.",
+    "category": "Hero",
+    "icon": "VH",
+    "heroIcon": "Sinclair",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Sinclair"
+      ],
+      "abilityClassName": "ability_magician_magicbolt",
+      "target": 1500
+    }
+  },
+  {
+    "id": "sinclair_spectral_encore",
+    "title": "Spectral Encore",
+    "description": "Earn at least 10 assists as Sinclair in one match.",
+    "category": "Hero",
+    "icon": "SE",
+    "heroIcon": "Sinclair",
+    "rule": {
+      "type": "single_match",
+      "heroNames": [
+        "Sinclair"
+      ],
+      "minAssists": 10
+    }
+  },
+  {
+    "id": "solomon_queens_gambit",
+    "title": "Queen's Gambit",
+    "description": "Deal at least 1,500 damage to enemy heroes with Develop Queen in one match.",
+    "category": "Hero",
+    "icon": "QG",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Solomon"
+      ],
+      "abilityClassName": "ability_chessmaster_queen",
+      "target": 1500
+    }
+  },
+  {
+    "id": "solomon_opening_move",
+    "title": "Opening Move",
+    "description": "Deal at least 1,500 damage to enemy heroes with Setup Bishop in one match.",
+    "category": "Hero",
+    "icon": "OM",
+    "heroIcon": "Solomon",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Solomon"
+      ],
+      "abilityClassName": "ability_chessmaster_throwbishop",
+      "target": 1500
+    }
+  },
+  {
+    "id": "the_doorman_hotel_delivery",
+    "title": "Hotel Delivery",
+    "description": "Deal at least 1,500 damage to enemy heroes with Hotel Guest in one match.",
+    "category": "Hero",
+    "icon": "HD",
+    "heroIcon": "The Doorman",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "The Doorman"
+      ],
+      "abilityClassName": "ability_doorman_hotel",
+      "target": 1500
+    }
+  },
+  {
+    "id": "venator_trap_master",
+    "title": "Trap Master",
+    "description": "Deal at least 1,000 damage to enemy heroes with Hex-Lined Snap Trap in one match.",
+    "category": "Hero",
+    "icon": "TM",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Venator"
+      ],
+      "abilityClassName": "ability_priest_beartrap",
+      "target": 1000
+    }
+  },
+  {
+    "id": "venator_consecrated_finish",
+    "title": "Consecrated Finish",
+    "description": "Deal at least 1,000 damage to enemy heroes with Gutshot in one match.",
+    "category": "Hero",
+    "icon": "CF",
+    "heroIcon": "Venator",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Venator"
+      ],
+      "abilityClassName": "ability_priest_knockback",
+      "target": 1000
+    }
+  },
+  {
+    "id": "victor_cherry_popper",
+    "title": "Cherry Popper",
+    "description": "Deal at least 1,500 damage to enemy heroes with Pain Battery in one match.",
+    "category": "Hero",
+    "icon": "CP",
+    "heroIcon": "Victor",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Victor"
+      ],
+      "abilityClassName": "ability_frank_shocktarget2",
+      "target": 1500
+    }
+  },
+  {
+    "id": "victor_shock_treatment",
+    "title": "Shock Treatment",
+    "description": "Deal at least 1,500 damage to enemy heroes with Aura of Suffering in one match.",
+    "category": "Hero",
+    "icon": "ST",
+    "heroIcon": "Victor",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Victor"
+      ],
+      "abilityClassName": "ability_frank_painaura",
+      "target": 1500
+    }
+  },
+  {
+    "id": "vindicta_one_shot",
+    "title": "One Shot",
+    "description": "Deal at least 1,000 damage to enemy heroes with Assassinate in one match.",
+    "category": "Hero",
+    "icon": "OS",
+    "heroIcon": "Vindicta",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Vindicta"
+      ],
+      "abilityClassName": "citadel_ability_hornet_snipe",
+      "target": 1000
+    }
+  },
+  {
+    "id": "vindicta_soaring_shot",
+    "title": "Soaring Shot",
+    "description": "Deal at least 1,500 damage to enemy heroes with Crow Familiar in one match.",
+    "category": "Hero",
+    "icon": "SS",
+    "heroIcon": "Vindicta",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Vindicta"
+      ],
+      "abilityClassName": "citadel_ability_hornet_sting",
+      "target": 1500
+    }
+  },
+  {
+    "id": "violet_ink_stained",
+    "title": "Ink Stained",
+    "description": "Deal at least 1,500 damage to enemy heroes with Living Ink in one match.",
+    "category": "Hero",
+    "icon": "IS",
+    "heroIcon": "Violet",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Violet"
+      ],
+      "abilityClassName": "ability_artist_homingbrush",
+      "target": 1500
+    }
+  },
+  {
+    "id": "violet_final_canvas",
+    "title": "Final Canvas",
+    "description": "Deal at least 1,500 damage to enemy heroes with Abstract Landscape in one match.",
+    "category": "Hero",
+    "icon": "FC",
+    "heroIcon": "Violet",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Violet"
+      ],
+      "abilityClassName": "ability_artist_bamboogrove",
+      "target": 1500
+    }
+  },
+  {
+    "id": "viscous_splatter_matters",
+    "title": "Splatter Matters",
+    "description": "Deal at least 1,500 damage to enemy heroes with Splatter in one match.",
+    "category": "Hero",
+    "icon": "SM",
+    "heroIcon": "Viscous",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Viscous"
+      ],
+      "abilityClassName": "viscous_goo_grenade",
+      "target": 1500
+    }
+  },
+  {
+    "id": "viscous_gelatinous_finish",
+    "title": "Gelatinous Finish",
+    "description": "Deal at least 1,500 damage to enemy heroes with Goo Ball in one match.",
+    "category": "Hero",
+    "icon": "GF",
+    "heroIcon": "Viscous",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Viscous"
+      ],
+      "abilityClassName": "viscous_goo_bowling_ball",
+      "target": 1500
+    }
+  },
+  {
+    "id": "vyper_sting_operation",
+    "title": "Sting Operation",
+    "description": "Secure at least 3 enemy-hero eliminations with Lethal Venom as Vyper in one match.",
+    "category": "Hero",
+    "icon": "SO",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "replay_ability_kill",
+      "heroNames": [
+        "Vyper"
+      ],
+      "abilityId": 3428732129,
+      "minKills": 3
+    }
+  },
+  {
+    "id": "vyper_petrifying_finish",
+    "title": "Petrifying Finish",
+    "description": "Deal at least 1,000 damage to enemy heroes with Petrifying Bola in one match.",
+    "category": "Hero",
+    "icon": "PF",
+    "heroIcon": "Vyper",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Vyper"
+      ],
+      "abilityClassName": "ability_viper_petrifybola",
+      "target": 1000
+    }
+  },
+  {
+    "id": "warden_binding_order",
+    "title": "Binding Order",
+    "description": "Deal at least 1,500 damage to enemy heroes with Last Stand in one match.",
+    "category": "Hero",
+    "icon": "BO",
+    "heroIcon": "Warden",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Warden"
+      ],
+      "abilityClassName": "ability_warden_riot_protocol",
+      "target": 1500
+    }
+  },
+  {
+    "id": "warden_bottled_fury",
+    "title": "Bottled Fury",
+    "description": "Deal at least 1,500 damage to enemy heroes with Alchemical Flask in one match.",
+    "category": "Hero",
+    "icon": "BF",
+    "heroIcon": "Warden",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Warden"
+      ],
+      "abilityClassName": "ability_warden_crowd_control",
+      "target": 1500
+    }
+  },
+  {
+    "id": "yamato_final_form",
+    "title": "Final Form",
+    "description": "Deal at least 1,000 damage to enemy heroes with Power Slash in one match.",
+    "category": "Hero",
+    "icon": "FF",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Yamato"
+      ],
+      "abilityClassName": "citadel_ability_power_slash",
+      "target": 1000
+    }
+  },
+  {
+    "id": "yamato_swordsman",
+    "title": "Swordsman",
+    "description": "Deal at least 1,500 damage to enemy heroes with Crimson Slash in one match.",
+    "category": "Hero",
+    "icon": "SW",
+    "heroIcon": "Yamato",
+    "rule": {
+      "type": "ability_damage_single_match",
+      "heroNames": [
+        "Yamato"
+      ],
+      "abilityClassName": "citadel_ability_healing_slash",
+      "target": 1500
     }
   }
 ]

@@ -324,6 +324,11 @@ function evaluateSingleMatchMetaStat(sortedMatches, rule, heroesByName, metadata
     const player = findMatchPlayer(matchInfo, match);
     if (!player) continue;
 
+    const assists = Number(match.player_assists ?? player.assists ?? 0);
+    const deaths = Number(match.player_deaths ?? player.deaths ?? 0);
+    if (typeof rule.minAssists === 'number' && assists < rule.minAssists) continue;
+    if (typeof rule.maxDeaths === 'number' && deaths > rule.maxDeaths) continue;
+
     const val = getFinalPlayerStat(player, rule.stat);
     if (val > best) best = val;
     if (qualifyingMatchId === null && val >= target) {
@@ -648,56 +653,107 @@ function evaluateKillDistinctHeroes(sortedMatches, rule, heroesByName, metadataB
   return { current: best, target, qualifyingMatchId };
 }
 
+function getMatchingDamageMatrixIndices(damageMatrix, abilityClassName, allowedStatTypes) {
+  const sourceNames = damageMatrix?.source_details?.source_name || [];
+  const statTypes = damageMatrix?.source_details?.stat_type;
+  const hasStatTypes = Array.isArray(statTypes) && statTypes.length === sourceNames.length;
+  const matchingIndices = new Set();
+
+  sourceNames.forEach((name, idx) => {
+    if (name === abilityClassName && (!hasStatTypes || allowedStatTypes.has(statTypes[idx]))) {
+      matchingIndices.add(idx);
+    }
+  });
+
+  return matchingIndices;
+}
+
+function countAbilityHitEnemies(matchInfo, player, abilityClassName) {
+  if (!matchInfo || !Array.isArray(matchInfo.players) || !matchInfo.damage_matrix) return 0;
+
+  const enemySlots = new Set(
+    matchInfo.players.filter((p) => p.team !== player.team).map((p) => p.player_slot)
+  );
+  if (enemySlots.size === 0) return 0;
+
+  const matchingIndices = getMatchingDamageMatrixIndices(
+    matchInfo.damage_matrix,
+    abilityClassName,
+    new Set([0])
+  );
+  const dealer = (matchInfo.damage_matrix.damage_dealers || []).find(
+    (d) => d.dealer_player_slot === player.player_slot
+  );
+  if (!dealer || !Array.isArray(dealer.damage_sources)) return 0;
+
+  const hitEnemies = new Set();
+  for (const src of dealer.damage_sources) {
+    if (!matchingIndices.has(src.source_details_index)) continue;
+    for (const tp of src.damage_to_players || []) {
+      if (!enemySlots.has(tp.target_player_slot)) continue;
+      if (Array.isArray(tp.damage) && tp.damage.some((d) => Number(d) > 0)) {
+        hitEnemies.add(tp.target_player_slot);
+      }
+    }
+  }
+
+  return hitEnemies.size;
+}
+
+function sumDamageMatrixForSlots(matchInfo, player, abilityClassName, allowedStatTypes, targetSlots) {
+  if (!matchInfo?.damage_matrix || targetSlots.size === 0) return 0;
+
+  const matchingIndices = getMatchingDamageMatrixIndices(
+    matchInfo.damage_matrix,
+    abilityClassName,
+    allowedStatTypes
+  );
+  if (matchingIndices.size === 0) return 0;
+
+  const dealer = (matchInfo.damage_matrix.damage_dealers || []).find(
+    (d) => d.dealer_player_slot === player.player_slot
+  );
+  if (!dealer || !Array.isArray(dealer.damage_sources)) return 0;
+
+  let total = 0;
+  for (const src of dealer.damage_sources) {
+    if (!matchingIndices.has(src.source_details_index)) continue;
+    for (const tp of src.damage_to_players || []) {
+      if (!targetSlots.has(tp.target_player_slot)) continue;
+      if (Array.isArray(tp.damage) && tp.damage.length > 0) {
+        total += Number(tp.damage[tp.damage.length - 1] || 0);
+      }
+    }
+  }
+
+  return total;
+}
+
 function evaluateAbilityHitAllEnemies(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const hasMinTargets = typeof rule.minTargets === 'number';
   let current = 0;
-  let target = 6;
+  let target = hasMinTargets ? Math.max(1, Number(rule.minTargets)) : 6;
   let qualifyingMatchId = null;
 
   for (const match of sortedMatches) {
     if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
 
     const matchInfo = metadataByMatchId?.[match.match_id];
-    if (!matchInfo || !Array.isArray(matchInfo.players) || !matchInfo.damage_matrix) continue;
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player || !matchInfo?.damage_matrix) continue;
 
-    const player =
-      matchInfo.players.find((p) => p.account_id === match.account_id) ||
-      matchInfo.players.find((p) => p.hero_id === match.hero_id);
-    if (!player) continue;
+    const enemyCount = matchInfo.players.filter((p) => p.team !== player.team).length;
+    if (enemyCount === 0) continue;
 
-    const enemySlots = new Set(
-      matchInfo.players.filter((p) => p.team !== player.team).map((p) => p.player_slot)
-    );
-    if (enemySlots.size === 0) continue;
-    target = enemySlots.size;
+    const required = hasMinTargets ? Math.min(enemyCount, Math.max(1, Number(rule.minTargets))) : enemyCount;
+    if (!hasMinTargets) target = enemyCount;
 
-    const sourceNames = matchInfo.damage_matrix.source_details?.source_name || [];
-    const matchingIndices = new Set();
-    sourceNames.forEach((name, idx) => {
-      if (name === rule.abilityClassName) {
-        matchingIndices.add(idx);
-      }
-    });
-
-    const dealer = (matchInfo.damage_matrix.damage_dealers || []).find(
-      (d) => d.dealer_player_slot === player.player_slot
-    );
-    if (!dealer || !Array.isArray(dealer.damage_sources)) continue;
-
-    const hitEnemies = new Set();
-    for (const src of dealer.damage_sources) {
-      if (!matchingIndices.has(src.source_details_index)) continue;
-      for (const tp of src.damage_to_players || []) {
-        if (!enemySlots.has(tp.target_player_slot)) continue;
-        if (Array.isArray(tp.damage) && tp.damage.some((d) => Number(d) > 0)) {
-          hitEnemies.add(tp.target_player_slot);
-        }
-      }
+    const hitCount = countAbilityHitEnemies(matchInfo, player, rule.abilityClassName);
+    if (hitCount > current) {
+      current = hitCount;
     }
-
-    if (hitEnemies.size > current) {
-      current = hitEnemies.size;
-    }
-    if (qualifyingMatchId === null && hitEnemies.size >= enemySlots.size) {
+    if (qualifyingMatchId === null && hitCount >= required) {
       qualifyingMatchId = match.match_id;
     }
   }
@@ -705,21 +761,288 @@ function evaluateAbilityHitAllEnemies(sortedMatches, rule, heroesByName, metadat
   return { current, target, qualifyingMatchId };
 }
 
-function evaluateReplayAbilityKill(sortedMatches, rule, heroesByName, replayEventsByMatchId) {
-  const targetAbilityId = Number(rule.abilityId);
+function evaluateAbilityDamageSingleMatch(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const target = Math.max(1, Number(rule.target || 1000));
+  let best = 0;
+  let qualifyingMatchId = null;
+
   for (const match of sortedMatches) {
     if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
+
+    const kills = Number(match.player_kills || 0);
+    const assists = Number(match.player_assists || 0);
+    const deaths = Number(match.player_deaths || 0);
+    if (typeof rule.minKills === 'number' && kills < rule.minKills) continue;
+    if (typeof rule.minAssists === 'number' && assists < rule.minAssists) continue;
+    if (typeof rule.maxDeaths === 'number' && deaths > rule.maxDeaths) continue;
+
+    const matchInfo = metadataByMatchId?.[match.match_id];
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player) continue;
+
+    const enemySlots = new Set(
+      matchInfo.players.filter((p) => p.team !== player.team).map((p) => p.player_slot)
+    );
+    const total = sumDamageMatrixForSlots(
+      matchInfo,
+      player,
+      rule.abilityClassName,
+      new Set([0]),
+      enemySlots
+    );
+
+    if (total > best) best = total;
+    if (qualifyingMatchId === null && total >= target) {
+      qualifyingMatchId = match.match_id;
+    }
+  }
+
+  return { current: best, target, qualifyingMatchId };
+}
+
+function evaluateAbilityHealSingleMatch(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const target = Math.max(1, Number(rule.target || 500));
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
+
+    const matchInfo = metadataByMatchId?.[match.match_id];
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player) continue;
+
+    const targetSlots =
+      rule.healTarget === 'self'
+        ? new Set([player.player_slot])
+        : new Set(
+            matchInfo.players
+              .filter((p) => p.team === player.team && p.player_slot !== player.player_slot)
+              .map((p) => p.player_slot)
+          );
+
+    const total = sumDamageMatrixForSlots(
+      matchInfo,
+      player,
+      rule.abilityClassName,
+      new Set([1, 5]),
+      targetSlots
+    );
+
+    if (total > best) best = total;
+    if (qualifyingMatchId === null && total >= target) {
+      qualifyingMatchId = match.match_id;
+    }
+  }
+
+  return { current: best, target, qualifyingMatchId };
+}
+
+function evaluateRevengeAfterDeath(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const targetHeroIds = resolveHeroNameSet(rule.targetHeroNames, heroesByName);
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    const matchInfo = metadataByMatchId?.[match.match_id];
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player) continue;
+
+    const slotToPlayer = new Map(matchInfo.players.map((p) => [p.player_slot, p]));
+    let earliestDeathTime = null;
+    for (const d of player.death_details || []) {
+      const killer = slotToPlayer.get(d.killer_player_slot);
+      if (killer && killer.team !== player.team && targetHeroIds.has(killer.hero_id)) {
+        const t = Number(d.game_time_s || 0);
+        if (earliestDeathTime === null || t < earliestDeathTime) {
+          earliestDeathTime = t;
+        }
+      }
+    }
+
+    if (earliestDeathTime === null) continue;
+    if (best < 1) best = 1;
+
+    let revenged = false;
+    for (const enemy of matchInfo.players) {
+      if (enemy.team === player.team || !targetHeroIds.has(enemy.hero_id)) continue;
+      for (const d of enemy.death_details || []) {
+        if (d.killer_player_slot === player.player_slot && Number(d.game_time_s || 0) > earliestDeathTime) {
+          revenged = true;
+          break;
+        }
+      }
+      if (revenged) break;
+    }
+
+    if (revenged) {
+      best = 2;
+      if (qualifyingMatchId === null) {
+        qualifyingMatchId = match.match_id;
+      }
+    }
+  }
+
+  return { current: best, target: 2, qualifyingMatchId };
+}
+
+function evaluateRevengeAllyKills(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const target = Math.max(1, Number(rule.target || 3));
+  const windowSec = Math.max(1, Number(rule.windowSec || 60));
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    const matchInfo = metadataByMatchId?.[match.match_id];
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player) continue;
+
+    const allyDeathTimes = [];
+    for (const ally of matchInfo.players) {
+      if (ally.team !== player.team || ally.player_slot === player.player_slot) continue;
+      for (const d of ally.death_details || []) {
+        allyDeathTimes.push(Number(d.game_time_s || 0));
+      }
+    }
+    if (allyDeathTimes.length === 0) continue;
+
+    let revengeCount = 0;
+    for (const enemy of matchInfo.players) {
+      if (enemy.team === player.team) continue;
+      for (const d of enemy.death_details || []) {
+        if (d.killer_player_slot !== player.player_slot) continue;
+        const killTime = Number(d.game_time_s || 0);
+        const isRevenge = allyDeathTimes.some(
+          (deathTime) => killTime >= deathTime && killTime - deathTime <= windowSec
+        );
+        if (isRevenge) revengeCount += 1;
+      }
+    }
+
+    if (revengeCount > best) best = revengeCount;
+    if (qualifyingMatchId === null && revengeCount >= target) {
+      qualifyingMatchId = match.match_id;
+    }
+  }
+
+  return { current: best, target, qualifyingMatchId };
+}
+
+function evaluateKillStreakSingleMatch(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const target = Math.max(1, Number(rule.target || 3));
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    const matchInfo = metadataByMatchId?.[match.match_id];
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player) continue;
+
+    const events = [];
+    for (const enemy of matchInfo.players) {
+      if (enemy.team === player.team) continue;
+      for (const d of enemy.death_details || []) {
+        if (d.killer_player_slot === player.player_slot) {
+          events.push({ time: Number(d.game_time_s || 0), isKill: true });
+        }
+      }
+    }
+    for (const d of player.death_details || []) {
+      events.push({ time: Number(d.game_time_s || 0), isKill: false });
+    }
+    events.sort((a, b) => (a.time !== b.time ? a.time - b.time : (a.isKill ? 1 : -1)));
+
+    let streak = 0;
+    let maxStreak = 0;
+    for (const ev of events) {
+      if (ev.isKill) {
+        streak += 1;
+        if (streak > maxStreak) maxStreak = streak;
+      } else {
+        streak = 0;
+      }
+    }
+
+    if (maxStreak > best) best = maxStreak;
+    if (qualifyingMatchId === null && maxStreak >= target) {
+      qualifyingMatchId = match.match_id;
+    }
+  }
+
+  return { current: best, target, qualifyingMatchId };
+}
+
+function evaluateStreetBrawlWins(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const target = Math.max(1, Number(rule.target || 5));
+  let current = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (!isWin(match)) continue;
+    const isStreetBrawl =
+      match.brawl_score_team0 != null ||
+      match.game_mode === 4 ||
+      Boolean(metadataByMatchId?.[match.match_id]?.is_street_brawl);
+    if (!isStreetBrawl) continue;
+
+    current += 1;
+    if (qualifyingMatchId === null && current >= target) {
+      qualifyingMatchId = match.match_id;
+    }
+  }
+
+  return { current, target, qualifyingMatchId };
+}
+
+function evaluateReplayAbilityKill(
+  sortedMatches,
+  rule,
+  heroesByName,
+  replayEventsByMatchId,
+  metadataByMatchId
+) {
+  const targetAbilityId = Number(rule.abilityId);
+  const minKills = Math.max(1, Number(rule.minKills || 1));
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
+    if (typeof rule.minAssists === 'number' && Number(match.player_assists || 0) < rule.minAssists) {
+      continue;
+    }
+
+    if (rule.requireAbilityHitClassName) {
+      const matchInfo = metadataByMatchId?.[match.match_id];
+      const player = findMatchPlayer(matchInfo, match);
+      if (!player) continue;
+      const minTargets = Math.max(1, Number(rule.requireAbilityHitMinTargets || 3));
+      if (countAbilityHitEnemies(matchInfo, player, rule.requireAbilityHitClassName) < minTargets) {
+        continue;
+      }
+    }
+
     const events = replayEventsByMatchId?.[match.match_id];
     if (!Array.isArray(events)) continue;
 
-    const matched = events.some(
+    const killCount = events.filter(
       (ev) => ev.event_type === 'kill' && Number(ev.ability_id) === targetAbilityId
-    );
-    if (matched) {
-      return { current: 1, target: 1, qualifyingMatchId: match.match_id };
+    ).length;
+
+    if (killCount > best) best = killCount;
+    if (qualifyingMatchId === null && killCount >= minKills) {
+      qualifyingMatchId = match.match_id;
     }
   }
-  return { current: 0, target: 1, qualifyingMatchId: null };
+
+  return { current: best, target: minKills, qualifyingMatchId };
 }
 
 function evaluateReplayKillAfterAbility(sortedMatches, rule, heroesByName, replayEventsByMatchId) {
@@ -728,6 +1051,7 @@ function evaluateReplayKillAfterAbility(sortedMatches, rule, heroesByName, repla
 
   for (const match of sortedMatches) {
     if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
     const events = replayEventsByMatchId?.[match.match_id];
     if (!Array.isArray(events)) continue;
 
@@ -752,6 +1076,81 @@ function evaluateReplayKillAfterAbility(sortedMatches, rule, heroesByName, repla
   return { current: 0, target: 1, qualifyingMatchId: null };
 }
 
+function evaluateComebackKills(sortedMatches, rule, heroesByName, metadataByMatchId) {
+  const deficit = Math.max(1, Number(rule.deficit || 3));
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
+
+    const matchInfo = metadataByMatchId?.[match.match_id];
+    const player = findMatchPlayer(matchInfo, match);
+    if (!player) continue;
+
+    const events = [];
+    for (const p of matchInfo.players) {
+      const isEnemy = p.team !== player.team;
+      for (const d of p.death_details || []) {
+        events.push({ time: Number(d.game_time_s || 0), allyKill: isEnemy });
+      }
+    }
+    events.sort((a, b) => a.time - b.time);
+
+    let allyKills = 0;
+    let enemyKills = 0;
+    for (const ev of events) {
+      if (ev.allyKill) {
+        allyKills += 1;
+      } else {
+        enemyKills += 1;
+      }
+      const diff = enemyKills - allyKills;
+      if (diff > best) best = diff;
+      if (qualifyingMatchId === null && diff >= deficit) {
+        qualifyingMatchId = match.match_id;
+      }
+    }
+  }
+
+  return { current: best, target: deficit, qualifyingMatchId };
+}
+
+function evaluateReplayAbilityMultiKill(sortedMatches, rule, heroesByName, replayEventsByMatchId) {
+  const targetAbilityId = Number(rule.abilityId);
+  const minKills = Math.max(1, Number(rule.minKills || 2));
+  const windowTicks = Math.max(1, Number(rule.windowTicks || 384));
+
+  let best = 0;
+  let qualifyingMatchId = null;
+
+  for (const match of sortedMatches) {
+    if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
+    const events = replayEventsByMatchId?.[match.match_id];
+    if (!Array.isArray(events)) continue;
+
+    const kills = events
+      .filter((ev) => ev.event_type === 'kill' && Number(ev.ability_id) === targetAbilityId)
+      .sort((a, b) => Number(a.tick) - Number(b.tick));
+
+    let left = 0;
+    for (let right = 0; right < kills.length; right++) {
+      while (Number(kills[right].tick) - Number(kills[left].tick) > windowTicks) {
+        left += 1;
+      }
+      const count = right - left + 1;
+      if (count > best) best = count;
+      if (qualifyingMatchId === null && count >= minKills) {
+        qualifyingMatchId = match.match_id;
+      }
+    }
+  }
+
+  return { current: best, target: minKills, qualifyingMatchId };
+}
+
 function evaluateReplayAbilityMultiHit(sortedMatches, rule, heroesByName, replayEventsByMatchId) {
   const targetAbilityId = Number(rule.abilityId);
   const minTargets = Math.max(1, Number(rule.minTargets || 4));
@@ -762,6 +1161,7 @@ function evaluateReplayAbilityMultiHit(sortedMatches, rule, heroesByName, replay
 
   for (const match of sortedMatches) {
     if (!matchesHeroFilter(match, rule, heroesByName)) continue;
+    if (rule.winOnly && !isWin(match)) continue;
     const events = replayEventsByMatchId?.[match.match_id];
     if (!Array.isArray(events)) continue;
 
@@ -943,6 +1343,21 @@ function evaluateAchievements({
       current = res.current;
       target = res.target;
       qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'comeback_kills') {
+      const res = evaluateComebackKills(sortedMatches, rule, heroesByName, metadataByMatchId);
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'replay_ability_multi_kill') {
+      const replayResult = evaluateReplayAbilityMultiKill(
+        sortedMatches,
+        rule,
+        heroesByName,
+        replayEventsByMatchId
+      );
+      current = replayResult.current;
+      target = replayResult.target;
+      qualifyingMatchId = replayResult.qualifyingMatchId;
     } else if (rule.type === 'ability_hit_all_enemies') {
       const abilityResult = evaluateAbilityHitAllEnemies(
         sortedMatches,
@@ -953,12 +1368,73 @@ function evaluateAchievements({
       current = abilityResult.current;
       target = abilityResult.target;
       qualifyingMatchId = abilityResult.qualifyingMatchId;
+    } else if (rule.type === 'ability_damage_single_match') {
+      const res = evaluateAbilityDamageSingleMatch(
+        sortedMatches,
+        rule,
+        heroesByName,
+        metadataByMatchId
+      );
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'ability_heal_single_match') {
+      const res = evaluateAbilityHealSingleMatch(
+        sortedMatches,
+        rule,
+        heroesByName,
+        metadataByMatchId
+      );
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'revenge_after_death') {
+      const res = evaluateRevengeAfterDeath(
+        sortedMatches,
+        rule,
+        heroesByName,
+        metadataByMatchId
+      );
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'revenge_ally_kills') {
+      const res = evaluateRevengeAllyKills(
+        sortedMatches,
+        rule,
+        heroesByName,
+        metadataByMatchId
+      );
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'kill_streak_single_match') {
+      const res = evaluateKillStreakSingleMatch(
+        sortedMatches,
+        rule,
+        heroesByName,
+        metadataByMatchId
+      );
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
+    } else if (rule.type === 'street_brawl_wins') {
+      const res = evaluateStreetBrawlWins(
+        sortedMatches,
+        rule,
+        heroesByName,
+        metadataByMatchId
+      );
+      current = res.current;
+      target = res.target;
+      qualifyingMatchId = res.qualifyingMatchId;
     } else if (rule.type === 'replay_ability_kill') {
       const replayResult = evaluateReplayAbilityKill(
         sortedMatches,
         rule,
         heroesByName,
-        replayEventsByMatchId
+        replayEventsByMatchId,
+        metadataByMatchId
       );
       current = replayResult.current;
       target = replayResult.target;

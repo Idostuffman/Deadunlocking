@@ -4,10 +4,14 @@ const toastRoot = document.getElementById('toastRoot');
 const queue = [];
 let isShowing = false;
 
-function playUnlockChime() {
+function playUnlockChime(volume = 0.8) {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
+
+    const safeVol = Math.max(0, Math.min(1, Number(volume ?? 0.8)));
+    if (safeVol <= 0) return;
+    const peakGain = Math.max(0.001, 0.12 * safeVol);
 
     const ctx = new AudioCtx();
     const now = ctx.currentTime;
@@ -23,7 +27,7 @@ function playUnlockChime() {
       osc.frequency.setValueAtTime(freq, now + start);
 
       gain.gain.setValueAtTime(0.001, now + start);
-      gain.gain.exponentialRampToValueAtTime(0.09, now + start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + start + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
 
       osc.connect(gain);
@@ -37,14 +41,30 @@ function playUnlockChime() {
   }
 }
 
+function playUnlockSound({ soundEnabled, soundVolume, customSoundUrl }) {
+  if (!soundEnabled) return;
+  const safeVol = Math.max(0, Math.min(1, Number(soundVolume ?? 0.8)));
+  if (safeVol <= 0) return;
+
+  if (customSoundUrl) {
+    try {
+      const audio = new Audio(customSoundUrl);
+      audio.volume = safeVol;
+      audio.play().catch(() => playUnlockChime(safeVol));
+      return;
+    } catch {
+    }
+  }
+  playUnlockChime(safeVol);
+}
+
 function showNextToast() {
   if (isShowing || queue.length === 0) return;
   isShowing = true;
 
-  const { achievement, soundEnabled } = queue.shift();
-  if (soundEnabled) {
-    playUnlockChime();
-  }
+  const { achievement, soundEnabled, soundVolume, toastDurationMs, customSoundUrl } = queue.shift();
+  playUnlockSound({ soundEnabled, soundVolume, customSoundUrl });
+  const durationMs = Math.max(1500, Number(toastDurationMs || 4200));
 
   const iconHtml = achievement.resolvedIconUrl
     ? `<img src="${achievement.resolvedIconUrl}" alt="" />`
@@ -75,7 +95,7 @@ function showNextToast() {
         api.notifyOverlayIdle();
       }
     }, 320);
-  }, 4200);
+  }, durationMs);
 }
 
 api.onShowToast((payload) => {

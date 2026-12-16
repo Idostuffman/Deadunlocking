@@ -7,7 +7,15 @@
   <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
+  <div id="startupSplash" class="startup-splash" role="presentation">
+    <pre id="asciiSpinner" class="ascii-spinner"></pre>
+    <div class="splash-caption">LOADING</div>
+  </div>
   <div class="terminal">
+    <div id="updateBanner" class="line-row update-banner hidden">
+      <span id="updateText">UPDATE AVAILABLE</span>
+      <button id="openUpdateBtn" class="txt-btn" type="button">[OPEN RELEASE]</button>
+    </div>
     <header class="line-row header-line">
       <strong>DEADLOCK ACHIEVEMENTS</strong>
       <span>
@@ -31,7 +39,7 @@
         <div id="searchResults" class="search-dropdown hidden"></div>
       </div>
       <div class="line-row muted-row">
-        <span>ACTIVE: <span id="activePlayerLabel">Not connected</span></span>
+        <span>ACTIVE: <span id="activePlayerLabel">Not connected</span> | DEADLOCK: <span id="deadlockStatusLabel">IDLE</span></span>
       </div>
     </section>
 
@@ -50,7 +58,45 @@
           <input id="soundToggle" type="checkbox" checked />
           <span>SOUND</span>
         </label>
+        <label class="checkbox-label">
+          <input id="autostartDeadlockToggle" type="checkbox" />
+          <span>AUTOSTART WITH DEADLOCK</span>
+        </label>
+        <button id="exportBtn" class="txt-btn" type="button">[EXPORT]</button>
+        <button id="importBtn" class="txt-btn" type="button">[IMPORT]</button>
+        <button id="copySummaryBtn" class="txt-btn" type="button">[COPY SUMMARY]</button>
+        <button id="resetBtn" class="txt-btn" type="button">[RESET]</button>
       </div>
+      <div class="line-row">
+        <label for="hotkeySelect">HOTKEY:</label>
+        <select id="hotkeySelect">
+          <option value="CommandOrControl+Shift+A">Ctrl+Shift+A</option>
+          <option value="CommandOrControl+Shift+D">Ctrl+Shift+D</option>
+          <option value="Alt+Shift+A">Alt+Shift+A</option>
+          <option value="F9">F9</option>
+          <option value="">Off</option>
+        </select>
+        <label for="volumeSelect">VOL:</label>
+        <select id="volumeSelect">
+          <option value="0">0%</option>
+          <option value="0.25">25%</option>
+          <option value="0.5">50%</option>
+          <option value="0.75">75%</option>
+          <option value="0.8">80%</option>
+          <option value="1">100%</option>
+        </select>
+        <label for="durationSelect">TIME:</label>
+        <select id="durationSelect">
+          <option value="3000">3s</option>
+          <option value="4200">4.2s</option>
+          <option value="6000">6s</option>
+          <option value="8000">8s</option>
+        </select>
+        <button id="pickSoundBtn" class="txt-btn" type="button">[SOUND FILE]</button>
+        <button id="clearSoundBtn" class="txt-btn" type="button">[DEFAULT SOUND]</button>
+        <span id="soundFileLabel" class="muted">default</span>
+      </div>
+      <div id="scanStatusLine" class="scan-status-line hidden"></div>
       <div id="feedbackBanner" class="feedback-line hidden"></div>
     </section>
 
@@ -62,6 +108,8 @@
           <button class="txt-btn tab active" data-filter="all" type="button">[ALL]</button>
           <button class="txt-btn tab" data-filter="unlocked" type="button">[UNLOCKED]</button>
           <button class="txt-btn tab" data-filter="locked" type="button">[LOCKED]</button>
+          <button class="txt-btn tab" data-filter="pinned" type="button">[PINNED]</button>
+          <button class="txt-btn tab" data-filter="heroes" type="button">[HEROES]</button>
         </div>
         <span class="muted">
           <span id="showingCount">SHOWING 0/0</span> |
@@ -76,6 +124,13 @@
         <label for="heroFilter">HERO:</label>
         <select id="heroFilter">
           <option value="all">all</option>
+        </select>
+        <label for="sortSelect">SORT:</label>
+        <select id="sortSelect">
+          <option value="default">default</option>
+          <option value="closest">closest to unlock</option>
+          <option value="unlocked">unlocked first</option>
+          <option value="az">a-z</option>
         </select>
         <label for="filterInput">FILTER:</label>
         <input
@@ -105,6 +160,20 @@
         <button id="approveOldDataBtn" class="txt-btn" type="button">[YES - INCLUDE OLD MATCHES]</button>
         <button id="declineOldDataBtn" class="txt-btn" type="button">[NO - START FRESH]</button>
         <button id="cancelOldDataBtn" class="txt-btn" type="button">[CANCEL]</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-title">RESET ALL PROGRESS?</div>
+      <div class="divider">----------------------------------------</div>
+      <p class="modal-text muted">
+        This will clear all unlocked achievements and scanned match history. Only new matches from now on will count.
+      </p>
+      <div class="line-row modal-actions">
+        <button id="confirmResetBtn" class="txt-btn" type="button">[YES - RESET]</button>
+        <button id="cancelResetBtn" class="txt-btn" type="button">[CANCEL]</button>
       </div>
     </div>
   </div>

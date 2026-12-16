@@ -25,10 +25,13 @@ const FALLBACK_HEROES = [
   { id: 25, name: 'Warden', icon: '' },
   { id: 27, name: 'Yamato', icon: '' },
   { id: 31, name: 'Lash', icon: '' },
+  { id: 35, name: 'Viscous', icon: '' },
   { id: 50, name: 'Pocket', icon: '' },
   { id: 52, name: 'Mirage', icon: '' },
   { id: 58, name: 'Vyper', icon: '' },
+  { id: 60, name: 'Sinclair', icon: '' },
   { id: 63, name: 'Mina', icon: '' },
+  { id: 64, name: 'Drifter', icon: '' },
   { id: 65, name: 'Venator', icon: '' },
   { id: 66, name: 'Victor', icon: '' },
   { id: 67, name: 'Paige', icon: '' },
@@ -42,7 +45,9 @@ const FALLBACK_HEROES = [
   { id: 81, name: 'Celeste', icon: '' },
   { id: 84, name: 'Rat King', icon: '' },
   { id: 85, name: 'Solomon', icon: '' },
-  { id: 87, name: 'Nurse Harrow', icon: '' }
+  { id: 86, name: 'Violet', icon: '' },
+  { id: 87, name: 'Nurse Harrow', icon: '' },
+  { id: 88, name: 'Baba', icon: '' }
 ];
 
 function normalizeSteamId(input) {
