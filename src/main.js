@@ -454,7 +454,14 @@ function sendToastToOverlay(achievement) {
   overlayWindow.showInactive();
   overlayWindow.setAlwaysOnTop(true, 'screen-saver');
   const soundPath = String(appState.settings.customSoundPath || '').trim();
-  const customSoundUrl = soundPath && fs.existsSync(soundPath) ? pathToFileURL(soundPath).href : '';
+  const defaultSoundPath = path.join(__dirname, '..', 'assets', 'sounds', 'default_chime.mp3');
+  const resolvedSoundPath =
+    soundPath && fs.existsSync(soundPath)
+      ? soundPath
+      : fs.existsSync(defaultSoundPath)
+        ? defaultSoundPath
+        : '';
+  const customSoundUrl = resolvedSoundPath ? pathToFileURL(resolvedSoundPath).href : '';
   overlayWindow.webContents.send('overlay:showToast', {
     achievement,
     soundEnabled: Boolean(appState.settings.soundEnabled),

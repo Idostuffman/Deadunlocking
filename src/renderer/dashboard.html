@@ -10,8 +10,37 @@
   <div id="startupSplash" class="startup-splash" role="presentation">
     <pre id="asciiSpinner" class="ascii-spinner"></pre>
     <div class="splash-caption">LOADING</div>
+    <div id="splashBootLog" class="splash-boot-log"></div>
+  </div>
+  <div id="loginScreen" class="login-screen hidden" role="dialog" aria-modal="true">
+    <div class="login-box">
+      <div class="shell-prompt">
+        <span>deadlock@newyork-1949:~$ ./login --steam</span><span class="cursor-block">_</span>
+      </div>
+      <div class="modal-title">ENTER STEAM NAME OR ID TO CONTINUE</div>
+      <div class="divider">--------------------------------------------------------------------------------</div>
+      <div class="line-row search-group">
+        <label for="steamInput">$ STEAM:</label>
+        <input
+          id="steamInput"
+          type="text"
+          placeholder="steam name, steamid3, or steamid64"
+          autocomplete="off"
+        />
+        <button id="searchBtn" class="txt-btn" type="button">[SEARCH]</button>
+        <button id="saveIdBtn" class="txt-btn" type="button">[USE ID]</button>
+        <div id="searchResults" class="search-dropdown hidden"></div>
+      </div>
+      <div id="loginFeedback" class="feedback-line hidden"></div>
+      <div class="line-row">
+        <button id="cancelLoginBtn" class="txt-btn hidden" type="button">[BACK]</button>
+      </div>
+    </div>
   </div>
   <div class="terminal">
+    <div class="shell-prompt">
+      <span>deadlock@newyork-1949:~$ ./achievements --watch</span><span class="cursor-block">_</span>
+    </div>
     <div id="updateBanner" class="line-row update-banner hidden">
       <span id="updateText">UPDATE AVAILABLE</span>
       <button id="openUpdateBtn" class="txt-btn" type="button">[OPEN RELEASE]</button>
@@ -25,29 +54,16 @@
     </header>
     <div class="divider">================================================================================</div>
 
-    <section class="section">
-      <div class="line-row search-group">
-        <label for="steamInput">STEAM:</label>
-        <input
-          id="steamInput"
-          type="text"
-          placeholder="steam name, steamid3, or steamid64"
-          autocomplete="off"
-        />
-        <button id="searchBtn" class="txt-btn" type="button">[SEARCH]</button>
-        <button id="saveIdBtn" class="txt-btn" type="button">[USE ID]</button>
-        <div id="searchResults" class="search-dropdown hidden"></div>
-      </div>
-      <div class="line-row muted-row">
-        <span>ACTIVE: <span id="activePlayerLabel">Not connected</span> | DEADLOCK: <span id="deadlockStatusLabel">IDLE</span></span>
-      </div>
-    </section>
+    <div class="line-row header-line muted-row">
+      <span>ACTIVE: <span id="activePlayerLabel">Not connected</span> | DEADLOCK: <span id="deadlockStatusLabel">IDLE</span></span>
+      <button id="switchAccountBtn" class="txt-btn" type="button">[SWITCH ACCOUNT]</button>
+    </div>
 
     <div class="divider">--------------------------------------------------------------------------------</div>
 
     <section class="section">
       <div class="line-row">
-        <label for="cornerSelect">CORNER:</label>
+        <label for="cornerSelect">$ CORNER:</label>
         <select id="cornerSelect">
           <option value="bottom-right">bottom-right</option>
           <option value="top-right">top-right</option>
@@ -68,7 +84,7 @@
         <button id="resetBtn" class="txt-btn" type="button">[RESET]</button>
       </div>
       <div class="line-row">
-        <label for="hotkeySelect">HOTKEY:</label>
+        <label for="hotkeySelect">$ HOTKEY:</label>
         <select id="hotkeySelect">
           <option value="CommandOrControl+Shift+A">Ctrl+Shift+A</option>
           <option value="CommandOrControl+Shift+D">Ctrl+Shift+D</option>
@@ -112,8 +128,7 @@
           <button class="txt-btn tab" data-filter="heroes" type="button">[HEROES]</button>
         </div>
         <span class="muted">
-          <span id="showingCount">SHOWING 0/0</span> |
-          <span id="matchCountLabel">0 new matches tracked</span>
+          <span id="showingCount">SHOWING 0/0</span>
         </span>
       </div>
       <div class="line-row">
